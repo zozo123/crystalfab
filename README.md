@@ -1,6 +1,6 @@
 # CrystalFab
 
-![CrystalFab mark: a faceted crystal, one promoted facet](site/assets/crystalfab-mark.svg)
+<img src="site/assets/crystalfab-mark.svg" width="96" alt="CrystalFab mark: a faceted crystal, one promoted facet">
 
 **The evidence-gated agent factory.**
 
@@ -21,24 +21,13 @@ kernel owns reality, Python is the fast experimental cortex. Alpha.
 
 ![Nested loops: a human holds intent and promotion; the AI harness is the outer driver with the factory inside it; agents search in disposable worlds with zero authority; evidence crystallizes and a human promotes](site/assets/figma-nested-loops.png)
 
-[![Watch: CrystalFab in 28 seconds](site/social-card.png)](https://zozo123.github.io/crystalfab/#video)
+[![Watch: CrystalFab in 26 seconds](site/social-card.png)](https://zozo123.github.io/crystalfab/#video)
 
-▶ [CrystalFab in 28 seconds](https://app.heygen.com/videos/crystalfab-the-evidence-gated-agent-factory-ae578c97ccc64320961337f2d302752b) (HeyGen, watermarked)
+▶ [CrystalFab in 26 seconds](https://app.heygen.com/video-agent/e9b580befd4540f9b1e1d6078430e97b) (HeyGen, watermarked)
 
 **Keep your flow. Keep your harness. Just add CrystalFab** — paste one prompt, your harness becomes the command center. No rip-and-replace.
 
-## Run it (20 seconds, no keys)
-
-```sh
-git clone https://github.com/zozo123/crystalfab.git
-cd crystalfab
-uv sync --locked && uv run crystalfab demo
-```
-
-Scripted replay: no model key, no Airflow, no Docker. Inspect with
-`uv run swfactory state list`.
-
-## Load it into your harness
+## For agents: paste this prompt
 
 Copy-paste into Claude Code, Codex, Grok, Kimi, or any agent:
 
@@ -53,6 +42,18 @@ uv sync --locked && uv run crystalfab demo
 
 Full operator prompt: [docs/agent-prompt.md](docs/agent-prompt.md).
 
+## Run it (20 seconds, no keys)
+
+```sh
+git clone https://github.com/zozo123/crystalfab.git
+cd crystalfab
+uv sync --locked && uv run crystalfab demo
+```
+
+Scripted replay: no model key, no Airflow, no Docker. Inspect with
+`uv run swfactory state list`.
+
+
 ## How it flows
 
 **glass** (perturb, many variants) → **liquid** (anneal, select on evidence) →
@@ -60,6 +61,8 @@ Full operator prompt: [docs/agent-prompt.md](docs/agent-prompt.md).
 Currents in, crystals out; membranes allow leases/spec/budget in and
 evidence/candidate out — never credentials, never publication.
 
+
+![CrystalFab diagrams: nested membranes IN/OUT/NEVER, harness command center, return trip glass-liquid-crystal-promotion, slot into your existing flow](site/assets/figma-diagrams.png)
 
 ## Where it sits
 
