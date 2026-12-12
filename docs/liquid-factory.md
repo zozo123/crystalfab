@@ -102,3 +102,19 @@ Load the factory into your harness with the copy-paste prompt in `README.md`
 
 Inner agents never commit, push, open PRs, or merge. The backend publishes; the human
 promotes. That separation is the product.
+
+## Design principles (mechanism, not metaphor)
+
+- **Requisite variety, bounded** (Ashby): variants must span the problem's variety, but
+  the queue governor caps how much variety reaches human gates. Entropy with a budget.
+- **Correlated evidence is not independent confirmation** (Pearl): review and
+  verify-vs-spec by the same model family share failure modes; the crystal records who
+  checked what so independence is auditable, not assumed.
+- **Producer never checks itself** (von Neumann): trusted code runs tests; the backend
+  publishes; the cell that wrote the patch holds no authority over its acceptance.
+- **Claims must cost something** (Landauer): a claim with no evidence referent is free
+  and worthless. Every crystal claim binds to a digest, a test run, or a receipt.
+- **Graduated sanctions** (Ostrom): wait / needs-info / blocked / rejected evidence PRs
+  are distinct outcomes, not a binary gate — the factory says *how* work failed.
+- **Precision-weighted attention** (Friston): human gates sit where uncertainty is
+  highest (intent, plan, promotion), not uniformly over every stage.
