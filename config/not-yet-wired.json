@@ -5,6 +5,7 @@
   "modules": {
     "factory_efficiency": "Pure factory-efficiency aggregation over plain records. Not yet wired: metrics/report surface must supply merged-PR, inference-spend and human-gate-minute records from durable evidence before any number is published.",
     "failure_memory": "Durable failure-signature repair memory (future-factory P2), prior information only. Not yet wired: factory-owned storage location, retention, and stage recall point need selection without letting recall influence authority.",
+    "queue_governor": "Pure bounded-enrollment governor for human gates (future-factory P1). Not yet wired: admission point in intake/backend and window/priority policy are human-maintenance decisions; governor alone grants no authority.",
     "triage": "Pure Warp-style intake classifier (ready-to-implement/ready-to-spec/needs-info/wait). Not yet wired: intake adoption point and label taxonomy mapping need a separately reviewed human-maintenance change; classifier must not mutate labels or authority."
   }
 }
