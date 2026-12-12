@@ -26,8 +26,9 @@ SEVERITIES: tuple[str, ...] = ("blocker", "major", "minor", "nit")
 class OutcomeObservation:
     """A host-supplied, post-merge observation for one delivered pull request.
 
-    This module deliberately receives observations rather than querying GitHub: collection belongs
-    to the orchestrator, while the committed record is the evidence used by factory metrics.
+    This module deliberately receives observations rather than querying GitHub. Collection,
+    persistence, and consumption by run metrics are not wired yet; this slice only validates
+    and aggregates caller-supplied observations, fail-closed on malformed evidence.
     """
 
     pr_number: int
@@ -69,20 +70,24 @@ def record_outcomes(observations: Sequence[OutcomeObservation]) -> list[dict[str
     return records
 
 
+def _observation_from_record(record: dict[str, object]) -> OutcomeObservation:
+    pr_number = record.get("pr_number")
+    merged = record.get("merged")
+    reverted = record.get("reverted")
+    ci_after_merge = record.get("ci_after_merge")
+    human_follow_up = record.get("human_follow_up")
+    if isinstance(pr_number, bool) or not isinstance(pr_number, int):
+        raise ValueError("pr_number must be an integer")
+    if not isinstance(merged, bool) or not isinstance(reverted, bool):
+        raise ValueError("merged and reverted must be booleans")
+    if not isinstance(ci_after_merge, str) or not isinstance(human_follow_up, str):
+        raise ValueError("ci_after_merge and human_follow_up must be strings")
+    return OutcomeObservation(pr_number, merged, reverted, ci_after_merge, human_follow_up)
+
+
 def outcome_metrics(records: Sequence[dict[str, object]]) -> dict[str, object]:
     """Aggregate validated post-merge evidence into factory-level outcome metrics."""
-    normalized = record_outcomes(
-        [
-            OutcomeObservation(
-                pr_number=int(record["pr_number"]),
-                merged=bool(record["merged"]),
-                reverted=bool(record["reverted"]),
-                ci_after_merge=str(record["ci_after_merge"]),
-                human_follow_up=str(record["human_follow_up"]),
-            )
-            for record in records
-        ]
-    )
+    normalized = record_outcomes([_observation_from_record(record) for record in records])
     ci = {status: sum(row["ci_after_merge"] == status for row in normalized) for status in sorted(_CI_AFTER_MERGE)}
     follow_up = {
         status: sum(row["human_follow_up"] == status for row in normalized) for status in sorted(_HUMAN_FOLLOW_UP)

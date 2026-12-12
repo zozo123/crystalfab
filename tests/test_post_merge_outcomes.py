@@ -50,3 +50,32 @@ def test_rejects_duplicate_prs_and_invalid_outcomes() -> None:
                 ),
             ]
         )
+
+
+def test_outcome_metrics_rejects_string_booleans() -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        outcome_metrics(
+            [
+                {
+                    "pr_number": 42,
+                    "merged": "false",
+                    "reverted": "false",
+                    "ci_after_merge": "failed",
+                    "human_follow_up": "required",
+                }
+            ]
+        )
+    with pytest.raises(ValueError):
+        outcome_metrics(
+            [
+                {
+                    "pr_number": 42.9,
+                    "merged": True,
+                    "reverted": False,
+                    "ci_after_merge": "passed",
+                    "human_follow_up": "none",
+                }
+            ]
+        )
