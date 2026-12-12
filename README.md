@@ -12,7 +12,7 @@ On the default line a person approves the intent and the plan, and a person merg
 
 **The harness is the operator.** SWFactory is an evolution engine for software factories that an
 AI harness (Claude Code, Codex, any agent) loads *within itself* as a protocol — membrane, kernel,
-evidence rules — then drives: spawning and killing disposable worlds (Boat/islo/local), running
+evidence rules — then drives: spawning and killing disposable worlds (Boat / Modal / islo / local), running
 variants, selecting on evidence, and bringing only crystallized, digest-bound changes to a human
 for promotion. Airflow owns time, Rust owns durable reality, Python is the experimental cortex,
 and search can never mint truth or authority. Canonical framing:
@@ -39,7 +39,7 @@ the operator of this evolution engine for software factories. The factory is a
 protocol you load and drive, not a service you call.
 
 Loops and membranes:
-- Inner loop (cell): agents search in disposable worlds (Boat/islo/local). They have
+- Inner loop (cell): agents search in disposable worlds (Boat / Modal / islo / local). They have
   NO authority and NO credentials. Inner agents NEVER commit, push, open PRs, or merge.
 - Factory loop: Airflow is the only lifecycle scheduler (time). Rust is the durable
   reality kernel/fence. The trusted backend owns publication, fenced by Cell+epoch.
