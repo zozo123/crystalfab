@@ -7,6 +7,9 @@ Author: Yossi Eliaz — Principal Engineer, AI Systems at Incredibuild (islo.dev
 ## Links
 - Site: https://zozo123.github.io/crystalfab/
 - Code: https://github.com/zozo123/crystalfab
+- Operator prompt (paste into any harness): https://raw.githubusercontent.com/zozo123/crystalfab/main/docs/agent-prompt.md
+- Agent contract: https://github.com/zozo123/crystalfab/blob/main/AGENTS.md
+- Agent view of the site: https://zozo123.github.io/crystalfab/?mode=agent
 - Author profile: https://github.com/zozo123
 - Collected works: https://zozo123.github.io/
 - Professional site: https://yossieliaz.netlify.app/

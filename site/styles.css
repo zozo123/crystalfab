@@ -1,32 +1,144 @@
 :root {
-  /* Light is the default because the page is documentation first. The dark block below is a
-     comfort setting, not a second brand: it re-points the same six tokens and nothing else. */
+  /* Two modes share one page. HUMAN is the bright guided tour; AGENT is the dark protocol view.
+     Every colour, font and "which sections show" decision lives in these token blocks, so a mode
+     switch re-points tokens and nothing else. This block is HUMAN and the no-preference default. */
   color-scheme: light dark;
-  --bg: #ffffff;
-  --text: #141414;
-  --lede: #333333;
-  --muted: #666666;
-  --line: #dedede;
-  --soft: #f7f7f7;
-  --accent: #111111;
+  --bg: #faf6ef;
+  --surface: #ffffff;
+  --soft: #f3ecdf;
+  --text: #12171c;
+  --lede: #33404a;
+  --muted: #55626d;
+  --line: #e2d8c7;
+  --accent: #0e7c86;
   --on-accent: #ffffff;
+  --accent-text: #0a5560;
+  --coral: #e4572e;
+  --coral-text: #b23c18;
+  --code-bg: #12171c;
+  --code-text: #edf5f6;
+  --code-dim: #9fb3bd;
+  --code-line: #2a3742;
+  --wash-a: #0e7c861f;
+  --wash-b: #e4572e17;
+  --grid: #12171c00;
+  --shadow: #6b543329;
+  --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-head: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --h1-size: clamp(2.5rem, 7.2vw, 4.5rem);
+  --h2-size: clamp(1.7rem, 4vw, 2.4rem);
+  --h2-mark: "";
+  --section-pad: 4.5rem;
+  --human: block;
+  --human-flex: flex;
+  --agent: none;
   --screen: #0b1320;
-  --max: 920px;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --max: 960px;
+  --radius: 14px;
+  font-family: var(--font-body);
   font-synthesis: none;
 }
 
+/* Without JavaScript the mode follows the reader's colour scheme: dark means AGENT. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1114;
-    --text: #e7e9ec;
-    --lede: #c4c9d0;
-    --muted: #949aa4;
-    --line: #2b2f36;
-    --soft: #171a1f;
-    --accent: #e7e9ec;
-    --on-accent: #0f1114;
+    --bg: #0b1116;
+    --surface: #121c24;
+    --soft: #131d25;
+    --text: #eaf3f5;
+    --lede: #c9d7dc;
+    --muted: #9db0b9;
+    --line: #243540;
+    --accent: #2dd4c8;
+    --on-accent: #06141a;
+    --accent-text: #7bede2;
+    --coral: #ff7a52;
+    --coral-text: #ffa283;
+    --code-bg: #070c10;
+    --code-text: #d9f7f3;
+    --code-dim: #8fa6b0;
+    --code-line: #1d4a4c;
+    --wash-a: #2dd4c81a;
+    --wash-b: #ff7a5214;
+    --grid: #eaf3f508;
+    --shadow: #00000066;
+    --font-body: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --font-head: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --h1-size: clamp(1.35rem, 3.3vw, 2.05rem);
+    --h2-size: clamp(1.25rem, 2.6vw, 1.5rem);
+    --h2-mark: "## ";
+    --section-pad: 2.5rem;
+    --human: none;
+    --human-flex: none;
+    --agent: block;
   }
+}
+
+/* The header toggle (and ?mode=) sets data-mode, which outranks the colour scheme either way. */
+[data-mode="human"]:root {
+  color-scheme: light;
+  --bg: #faf6ef;
+  --surface: #ffffff;
+  --soft: #f3ecdf;
+  --text: #12171c;
+  --lede: #33404a;
+  --muted: #55626d;
+  --line: #e2d8c7;
+  --accent: #0e7c86;
+  --on-accent: #ffffff;
+  --accent-text: #0a5560;
+  --coral: #e4572e;
+  --coral-text: #b23c18;
+  --code-bg: #12171c;
+  --code-text: #edf5f6;
+  --code-dim: #9fb3bd;
+  --code-line: #2a3742;
+  --wash-a: #0e7c861f;
+  --wash-b: #e4572e17;
+  --grid: #12171c00;
+  --shadow: #6b543329;
+  --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-head: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --h1-size: clamp(2.5rem, 7.2vw, 4.5rem);
+  --h2-size: clamp(1.7rem, 4vw, 2.4rem);
+  --h2-mark: "";
+  --section-pad: 4.5rem;
+  --human: block;
+  --human-flex: flex;
+  --agent: none;
+}
+
+[data-mode="agent"]:root {
+  color-scheme: dark;
+  --bg: #0b1116;
+  --surface: #121c24;
+  --soft: #131d25;
+  --text: #eaf3f5;
+  --lede: #c9d7dc;
+  --muted: #9db0b9;
+  --line: #243540;
+  --accent: #2dd4c8;
+  --on-accent: #06141a;
+  --accent-text: #7bede2;
+  --coral: #ff7a52;
+  --coral-text: #ffa283;
+  --code-bg: #070c10;
+  --code-text: #d9f7f3;
+  --code-dim: #8fa6b0;
+  --code-line: #1d4a4c;
+  --wash-a: #2dd4c81a;
+  --wash-b: #ff7a5214;
+  --grid: #eaf3f508;
+  --shadow: #00000066;
+  --font-body: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-head: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --h1-size: clamp(1.35rem, 3.3vw, 2.05rem);
+  --h2-size: clamp(1.25rem, 2.6vw, 1.5rem);
+  --h2-mark: "## ";
+  --section-pad: 2.5rem;
+  --human: none;
+  --human-flex: none;
+  --agent: block;
 }
 
 * {
@@ -36,65 +148,168 @@
 html {
   background: var(--bg);
   color: var(--text);
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
 }
 
 body {
   min-height: 100dvh;
   margin: 0;
-  background: var(--bg);
-  font-size: 16px;
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(60rem 34rem at 0% 0%, var(--wash-a), transparent 70%),
+    radial-gradient(52rem 30rem at 100% 0%, var(--wash-b), transparent 70%),
+    var(--bg);
+  background-repeat: repeat, repeat, no-repeat, no-repeat, repeat;
+  font-size: 17px;
   line-height: 1.65;
 }
 
 a {
   color: inherit;
-  text-underline-offset: 0.2em;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
 }
 
 a:hover {
-  text-decoration-thickness: 2px;
+  color: var(--accent-text);
+  text-decoration-thickness: 2.5px;
 }
 
 :focus-visible {
-  outline: 2px solid var(--text);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
+  border-radius: 4px;
 }
+
+/* ------------------------------------------------------------------ modes */
+
+.human-only {
+  display: var(--human);
+}
+
+.agent-only {
+  display: var(--agent);
+}
+
+.actions.human-only {
+  display: var(--human-flex);
+}
+
+/* ------------------------------------------------------------------- type */
 
 code,
 pre,
 .formula,
 .label,
-table {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+table,
+.code-title,
+.copy,
+.mode-switch {
+  font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
 code {
-  padding: 0.1rem 0.28rem;
+  padding: 0.1rem 0.32rem;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--soft);
-  font-size: 0.92em;
+  font-size: 0.9em;
 }
 
 pre {
   margin: 1rem 0 0;
-  padding: 1rem 1.1rem;
+  padding: 1.1rem 1.25rem;
   overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--soft);
-  line-height: 1.55;
+  border: 1px solid var(--code-line);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--code-text);
+  line-height: 1.6;
+  tab-size: 2;
 }
 
 pre code {
   padding: 0;
   border: 0;
   background: transparent;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+h1 {
+  max-width: 820px;
+  font-size: var(--h1-size);
+  font-weight: 800;
+}
+
+h2 {
+  margin-bottom: 1.25rem;
+  font-size: var(--h2-size);
+  font-weight: 750;
+}
+
+h2::before {
+  content: var(--h2-mark);
+  color: var(--accent);
+}
+
+h3 {
+  margin: 2.25rem 0 0.75rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+p {
+  max-width: 760px;
+}
+
+.label {
+  margin: 0 0 1.25rem;
+  color: var(--accent-text);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lede {
+  margin: 1.5rem 0 0;
+  max-width: 720px;
+  color: var(--lede);
+  font-size: clamp(1.15rem, 2.3vw, 1.35rem);
+  line-height: 1.55;
+}
+
+.mantra {
+  margin: 1.25rem 0 0;
+  color: var(--coral-text);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.caption {
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+/* ---------------------------------------------------------------- layout */
+
 .shell {
-  width: min(calc(100% - 2rem), var(--max));
+  width: min(calc(100% - 2.5rem), var(--max));
   margin-inline: auto;
 }
 
@@ -102,9 +317,10 @@ pre code {
   position: absolute;
   top: 0.5rem;
   left: 0.5rem;
-  z-index: 10;
+  z-index: 20;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--text);
+  border-radius: 6px;
   background: var(--bg);
   transform: translateY(-200%);
 }
@@ -114,87 +330,122 @@ pre code {
 }
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(12px);
 }
 
 .nav {
   display: flex;
   min-height: 64px;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem 1.5rem;
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-head);
+  font-size: 1.1rem;
   font-weight: 800;
   text-decoration: none;
   letter-spacing: -0.02em;
 }
 
+.mark {
+  display: block;
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.mark-body {
+  stroke: var(--text);
+  stroke-width: 8;
+}
+
+.mark-facets {
+  stroke: var(--accent);
+  stroke-width: 5;
+}
+
+.mark-dot {
+  fill: var(--coral);
+}
+
 .nav nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.9rem 1.25rem;
-  font-size: 0.92rem;
+  gap: 0.5rem 1.25rem;
+  margin-left: auto;
+  font-size: 0.95rem;
+  font-weight: 550;
+}
+
+.nav nav a {
+  text-decoration: none;
+}
+
+.nav nav a:hover {
+  text-decoration: underline;
+}
+
+/* HUMAN | AGENT. Two real buttons; aria-pressed carries the state and the paint. */
+.mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1.5px solid var(--text);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px var(--shadow);
+}
+
+.mode-switch button {
+  min-width: 4.6rem;
+  padding: 0.42rem 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.mode-switch button:hover {
+  color: var(--accent-text);
+}
+
+.mode-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The toggle and the copy buttons need JavaScript; without it they are not offered. */
+html:not([data-mode]) .mode-switch,
+html:not([data-mode]) .copy {
+  display: none;
 }
 
 main > section {
-  padding: 4rem 0;
+  padding: var(--section-pad) 0;
   border-bottom: 1px solid var(--line);
 }
 
 .hero {
-  padding-top: 5.5rem;
-}
-
-.label {
-  margin: 0 0 1rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.byline {
-  margin: -0.5rem 0 1.25rem;
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-h1,
-h2 {
-  margin: 0;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-h1 {
-  max-width: 760px;
-  font-size: clamp(2.6rem, 8vw, 5rem);
-}
-
-h2 {
-  margin-bottom: 1.35rem;
-  font-size: clamp(1.7rem, 4vw, 2.5rem);
-}
-
-p {
-  max-width: 760px;
-}
-
-.lede {
-  margin: 1.5rem 0 0;
-  max-width: 720px;
-  color: var(--lede);
-  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  padding-top: calc(var(--section-pad) + 0.75rem);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
+  gap: 0.75rem 1.5rem;
   margin-top: 2rem;
   align-items: center;
 }
@@ -205,13 +456,167 @@ p {
 
 .actions .primary {
   display: inline-block;
-  padding: 0.65rem 0.9rem;
-  border: 1px solid var(--accent);
-  border-radius: 5px;
+  padding: 0.8rem 1.25rem;
+  border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
   text-decoration: none;
+  box-shadow: 0 8px 22px var(--shadow);
 }
+
+.actions .primary:hover {
+  background: var(--accent-text);
+  color: var(--on-accent);
+}
+
+/* "Same factory, two membranes": the one line that explains the toggle. */
+.membrane {
+  display: inline-block;
+  margin: 1.75rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--coral);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--lede);
+  font-size: 0.98rem;
+}
+
+/* ------------------------------------------------------------------ media */
+
+.film {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--screen);
+  box-shadow: 0 18px 44px var(--shadow);
+}
+
+.diagram {
+  margin: 2.5rem 0 0;
+}
+
+.diagram h3 {
+  margin-top: 0;
+}
+
+.diagram img {
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 14px 38px var(--shadow);
+}
+
+.diagram figcaption {
+  max-width: 760px;
+  margin-top: 0.85rem;
+  color: var(--lede);
+  font-size: 1rem;
+}
+
+.walkthrough {
+  margin: 1.5rem 0 0;
+}
+
+.walkthrough .pan {
+  margin-top: 0;
+}
+
+/* Twelve labelled stages do not survive being scaled to a phone, so the drawing keeps a legible
+   width and pans sideways. It is authored on its own dark ground and keeps it in both modes. */
+.walkthrough img {
+  display: block;
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  background: var(--screen);
+}
+
+.walkthrough figcaption {
+  max-width: 760px;
+  margin-top: 0.85rem;
+  color: var(--lede);
+  font-size: 1rem;
+}
+
+/* ------------------------------------------------------------------- code */
+
+.code-block {
+  margin-top: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--code-line);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  box-shadow: 0 14px 38px var(--shadow);
+}
+
+.code-block pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.code-head {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0.6rem 0.4rem 1.25rem;
+  border-bottom: 1px solid var(--code-line);
+  color: var(--code-dim);
+}
+
+.code-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.copy {
+  min-width: 5.2rem;
+  padding: 0.4rem 0.9rem;
+  border: 1.5px solid var(--code-dim);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--code-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--code-text);
+}
+
+.copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The prompt is prose: let it wrap on a phone instead of scrolling sideways. Copy still takes the
+   original line breaks. */
+.wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.stack code {
+  font-size: 0.86rem;
+}
+
+/* ------------------------------------------------------------------ lists */
 
 .steps {
   margin: 0;
@@ -235,7 +640,7 @@ p {
 .formula {
   margin-top: 1.5rem;
   padding: 0.8rem 1rem;
-  border-left: 3px solid var(--text);
+  border-left: 3px solid var(--accent);
   background: var(--soft);
   overflow-x: auto;
   white-space: nowrap;
@@ -250,31 +655,50 @@ p {
   margin-top: 0.65rem;
 }
 
-.walkthrough {
-  margin: 1.5rem 0 0;
+.raw-links {
+  padding-left: 0;
+  list-style: none;
 }
 
-/* Twelve labelled stages do not survive being scaled to a phone, so the drawing keeps a legible
-   width and pans sideways -- the same container the sandbox table uses. */
-.walkthrough .pan {
-  margin-top: 0;
+.raw-links li::before {
+  content: "-> ";
+  color: var(--accent);
 }
 
-/* The drawing is authored on its own dark ground, so it keeps that ground in both themes
-   rather than becoming a bright slab on a dark page. */
-.walkthrough img {
-  display: block;
-  width: 100%;
-  min-width: 680px;
-  height: auto;
-  background: var(--screen);
-}
-
-.walkthrough figcaption {
-  max-width: 760px;
-  margin-top: 0.75rem;
+.raw-links span {
   color: var(--muted);
-  font-size: 0.88rem;
+}
+
+.raw-links span::before {
+  content: "# ";
+}
+
+.rules {
+  max-width: 820px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rule;
+  border-top: 1px solid var(--line);
+}
+
+.rules li {
+  position: relative;
+  padding: 0.85rem 0 0.85rem 3.25rem;
+  border-bottom: 1px solid var(--line);
+  counter-increment: rule;
+}
+
+.rules li::before {
+  content: counter(rule, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  color: var(--coral-text);
+  font-weight: 800;
+}
+
+.rules strong {
+  color: var(--accent-text);
 }
 
 .table-wrap,
@@ -282,18 +706,19 @@ p {
   margin-top: 1.25rem;
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
 }
 
 th,
 td {
-  padding: 0.75rem;
+  padding: 0.75rem 0.9rem;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
@@ -317,18 +742,23 @@ table code {
 .note {
   max-width: 780px;
   margin-top: 1rem;
-  padding: 1rem;
+  padding: 1rem 1.1rem;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--soft);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .links {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem 2rem;
-  max-width: 520px;
+  max-width: 640px;
+  margin-top: 1.75rem;
   padding-left: 1.1rem;
+}
+
+.links li + li {
+  margin-top: 0;
 }
 
 footer {
@@ -337,7 +767,7 @@ footer {
   gap: 0.75rem 1.25rem;
   padding-block: 2rem 3rem;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: 0.92rem;
 }
 
 /* 404 only: the same shell, held in the middle of the viewport instead of scrolling. */
@@ -353,23 +783,30 @@ footer {
   padding: 0;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 720px) {
+  body {
+    font-size: 16px;
+  }
+
   .nav {
-    align-items: flex-start;
-    flex-direction: column;
-    padding-block: 1rem;
+    flex-wrap: wrap;
+    padding-block: 0.75rem;
+  }
+
+  /* Brand and toggle share the first row; the links wrap beneath them. */
+  .mode-switch {
+    margin-left: auto;
   }
 
   .nav nav {
-    gap: 0.55rem 1rem;
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: 0.4rem 1.1rem;
   }
 
-  main > section {
-    padding: 3rem 0;
-  }
-
-  .hero {
-    padding-top: 4rem;
+  html {
+    scroll-padding-top: 7.5rem;
   }
 
   .steps li {
@@ -378,7 +815,11 @@ footer {
   }
 
   .links {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rules li {
+    padding-left: 2.5rem;
   }
 }
 
@@ -387,5 +828,25 @@ footer {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+  }
+}
+
+/* Small screens: compact header, diagrams pan instead of shrinking to illegible. */
+@media (max-width: 560px) {
+  .nav nav {
+    display: none;
+  }
+
+  .diagram {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .diagram img {
+    min-width: 620px;
+  }
+
+  html {
+    scroll-padding-top: 4.5rem;
   }
 }
