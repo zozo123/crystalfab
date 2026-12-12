@@ -235,6 +235,17 @@ def ctx_on(
         for path, content in sb.files.items():
             if path.startswith(f"{ctx.art}/"):
                 ctx.state.write_artifact(path, content)
+        # Fixtures seeding a legacy spec.md stand for a completed spec stage; synthesize
+        # the split-spec evidence that stage now produces.
+        if f"{ctx.art}/spec.md" in sb.files and f"{ctx.art}/PRODUCT.md" not in sb.files:
+            from swfactory import spec_artifacts as _sa
+
+            _arts = _sa.SpecArtifacts.create(
+                "# PRODUCT.md\n\n## Requirements\n1. works\n", "# TECH.md\n\n## API\nworks\n"
+            )
+            ctx.state.write_artifact(f"{ctx.art}/PRODUCT.md", _arts.product)
+            ctx.state.write_artifact(f"{ctx.art}/TECH.md", _arts.tech)
+            ctx.state.write_artifact(f"{ctx.art}/spec-artifacts.json", _arts.binding())
         # Seeded approvals stand for ones an earlier stage recorded against this run, so they carry
         # the digest recording would have stamped. Without it every fixture would be refused for
         # the wrong reason and no test could reach the behaviour it is about.
@@ -480,7 +491,7 @@ def test_structured_output_that_is_empty_or_malformed_is_an_agent_error(
 def test_an_agent_that_claims_success_with_no_data_at_all_stops_the_stage(tmp_path: Path) -> None:
     """The second guard in ``_agent``: an agent may report no error and still hand back nothing
     (a prose fixture replayed on a typed stage), so ``Plan.model_validate(None)`` never happens."""
-    sb = FakeSandbox({"factory.toml": FACTORY_TOML, f"{ART}/intent.md": "intent\n"})
+    sb = FakeSandbox({"factory.toml": FACTORY_TOML, f"{ART}/intent.md": "intent\n", f"{ART}/spec.md": "# Spec\n"})
     agent = CountingAgent(text="I would plan it like this", data=None)
 
     with pytest.raises(StageError, match="plan.1 returned no structured output") as ei:
@@ -514,7 +525,9 @@ def test_the_run_budget_ceiling_stops_the_line_and_the_report_still_lists_what_r
     ``policy``. The stages that did run stay in the orchestrator's log, so the report a human reads
     after the failure still shows how far the line got and what it cost."""
     sb = FakeSandbox({"factory.toml": FACTORY_TOML, f"{ART}/intent.md": "intent\n"})
-    agent = CountingAgent(text="# Spec\n", data=PLAN_DATA, cost=4.5)
+    agent = CountingAgent(
+        text="# PRODUCT.md\n\n## Requirements\n1. works\n\n# TECH.md\n\n## API\nworks\n", data=PLAN_DATA, cost=4.5
+    )
     ctx = ctx_on(tmp_path, sb, agent=agent, cfg={"max_budget_usd": 8.0})
 
     assert intent(ctx).status == "ok"
@@ -1021,7 +1034,7 @@ def test_a_forged_sandbox_stage_log_and_metrics_cannot_skip_or_pay_for_a_stage(
             f"{ART}/metrics.json": '{"run_id": "forged", "tests_passed": true}\n',
         }
     )
-    agent = CountingAgent(text="# Spec\n")
+    agent = CountingAgent(text="# PRODUCT.md\n\n## Requirements\n1. works\n\n# TECH.md\n\n## API\nworks\n")
     ctx = ctx_on(tmp_path, sb, agent=agent, seed_artifacts=False)
 
     assert seed_budget(ctx) == 0.0  # 45 forged USD in the sandbox buy nothing

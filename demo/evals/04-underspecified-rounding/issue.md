@@ -9,6 +9,6 @@ expect:
   blockers: 0
   exports: [calc.round_fraction]
   artifacts_contain:
-    spec.md: ["## Open questions", "?"]
+    PRODUCT.md: ["## Open questions", "?"]
 ---
 The weekly report prints change figures like `0.25348712456`. Make them presentable.

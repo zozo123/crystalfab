@@ -8,7 +8,7 @@ expect:
   max_build_iterations: 1
   blockers: 0
   artifacts_contain:
-    spec.md: ["## Requirements"]
+    PRODUCT.md: ["## Requirements"]
 ---
 Two teams read `simple_interest` as "principal plus interest" and shipped the wrong number.
 `compound` really does return the final amount, `simple_interest` returns the interest only —

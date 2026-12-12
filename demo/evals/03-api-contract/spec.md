@@ -1,3 +1,4 @@
+# PRODUCT.md
 # Spec — EVAL-CONTRACT: pin the documented return contract
 
 ## Requirements
@@ -7,12 +8,15 @@
 4. `tests/test_contract.py` asserts R1-R3 against `__doc__`, so dropping a clause fails CI.
 5. No signature or arithmetic change: the existing tests keep passing untouched.
 
+## Open questions
+None.
+
+# TECH.md
+# Spec — EVAL-CONTRACT: pin the documented return contract
+
 ## API
 Unchanged. This is a documentation contract change plus the test that pins it.
 
 ## Concerns
 Docstring assertions are brittle if they match whole sentences; the tests match the load-bearing
 phrases only ("interest only", "final amount", "fraction").
-
-## Open questions
-None.

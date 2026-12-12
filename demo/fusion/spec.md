@@ -1,3 +1,4 @@
+# PRODUCT.md
 # Spec — DEMO-1: `percent_change`
 
 ## Requirements
@@ -7,6 +8,12 @@
 4. Negative and decreasing values are allowed: `percent_change(200, 150) == -0.25`.
 5. Docstring states that the result is a fraction, not a percent.
 
+## Open questions
+None.
+
+# TECH.md
+# Spec — DEMO-1: `percent_change`
+
 ## API
 ```python
 def percent_change(old: float, new: float) -> float: ...
@@ -14,6 +21,3 @@ def percent_change(old: float, new: float) -> float: ...
 
 ## Concerns
 None: no new dependencies, no network egress, no data handling changes.
-
-## Open questions
-None.
