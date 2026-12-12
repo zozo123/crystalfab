@@ -686,6 +686,14 @@ def delivery_ctx(
     intent_path, plan_path = f"{ART}/intent.md", f"{ART}/plan.md"
     ctx.state.write_artifact(intent_path, intent_text)
     ctx.state.write_artifact(plan_path, plan_text)
+    ctx.state.write_artifact(f"{ART}/PRODUCT.md", "# PRODUCT.md\n\n## Requirements\n1. works\n")
+    ctx.state.write_artifact(f"{ART}/plan.json", json.dumps({"files": [], "steps": [], "tests": ["R1: test_a"]}))
+    ctx.state.write_artifact(
+        f"{ART}/trace.json",
+        json.dumps(
+            {"requirements": [{"requirement": "R1", "planned_tests": [{"test": "test_a"}], "status": "passed"}]}
+        ),
+    )
     at = datetime.now(UTC).isoformat()
     approvals = [
         {
