@@ -207,6 +207,15 @@ class Config(BaseSettings):
                 "execute unconfined on the orchestrator). Set SWF_ALLOW_LOCAL_AGENT=1 / "
                 "--allow-local-agent to override for development."
             )
+        if self.agent == "claude" and self.sandbox == "boat":
+            # BoatModelLease primitives exist in boat.py, but no production issuer is wired
+            # through make_sandbox/fork_child yet. Refuse up front rather than after a VM is
+            # billed; remove this only together with that wiring and doctor coverage.
+            raise ValueError(
+                "agent=claude has no wired credential path into a boat sandbox yet "
+                "(scoped model-lease seam exists, issuer not wired). Run the scripted agent "
+                "on boat, or use sandbox=islo, srt, docker or toolset for the claude agent."
+            )
         if self.tests == "crabbox" and self.sandbox != "local":
             raise ValueError("tests=crabbox is only valid with sandbox=local (no nested boxes)")
         if self.sandbox_ttl_s <= self.gate_timeout_h * 3600:

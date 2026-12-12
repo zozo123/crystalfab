@@ -255,8 +255,10 @@ def _lease_binding(*, sandbox_id: str = "boat-1") -> LeaseBinding:
     )
 
 
-def test_config_allows_claude_on_boat_only_the_adapter_lease_path_can_run_it() -> None:
-    assert _cfg(agent="claude").sandbox == "boat"
+def test_config_refuses_claude_on_boat_until_lease_issuer_is_wired() -> None:
+    with pytest.raises(ValueError, match="no wired credential path"):
+        _cfg(agent="claude")
+    assert _cfg(agent="scripted").sandbox == "boat"
 
 
 def test_boat_claude_uses_only_a_scoped_proxy_lease_for_one_command(tmp_path: Path) -> None:
