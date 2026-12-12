@@ -1,3 +1,4 @@
+# PRODUCT.md
 # Spec — EVAL-AVERAGE: `average`
 
 ## Requirements
@@ -7,6 +8,12 @@
 4. An empty sequence raises `ValueError`.
 5. Docstring states the return is the arithmetic mean and names the `ValueError`.
 
+## Open questions
+None: the four cases above are stated in the issue.
+
+# TECH.md
+# Spec — EVAL-AVERAGE: `average`
+
 ## API
 ```python
 def average(values: Sequence[float]) -> float: ...
@@ -14,6 +21,3 @@ def average(values: Sequence[float]) -> float: ...
 
 ## Concerns
 No new dependencies (`math.fsum` is stdlib), no network egress, no data handling changes.
-
-## Open questions
-None: the four cases above are stated in the issue.

@@ -1,3 +1,4 @@
+# PRODUCT.md
 # Spec — EVAL-MEDIAN: `median`
 
 ## Requirements
@@ -7,6 +8,12 @@
 4. An empty sequence raises `ValueError`.
 5. Docstring + at least two tests (the target's CLAUDE.md requires them for public functions).
 
+## Open questions
+None.
+
+# TECH.md
+# Spec — EVAL-MEDIAN: `median`
+
 ## API
 ```python
 def median(values: Sequence[float]) -> float: ...
@@ -14,6 +21,3 @@ def median(values: Sequence[float]) -> float: ...
 
 ## Concerns
 None: sorting a copy leaves the caller's sequence untouched.
-
-## Open questions
-None.

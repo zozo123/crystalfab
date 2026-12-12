@@ -1,3 +1,4 @@
+# PRODUCT.md
 # Spec — EVAL-DRAWDOWN: `drawdown`
 
 ## Requirements
@@ -8,6 +9,12 @@
 4. `trough > peak` returns a negative number: no decline happened.
 5. Docstring states the sign convention; tests cover R2-R4.
 
+## Open questions
+None.
+
+# TECH.md
+# Spec — EVAL-DRAWDOWN: `drawdown`
+
 ## API
 ```python
 def drawdown(peak: float, trough: float) -> float: ...
@@ -16,6 +23,3 @@ def drawdown(peak: float, trough: float) -> float: ...
 ## Concerns
 The sign convention is the whole risk of this change: reviewers and callers disagree by habit.
 R2 and R4 pin it in both directions.
-
-## Open questions
-None.

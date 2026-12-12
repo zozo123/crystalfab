@@ -1,3 +1,4 @@
+# PRODUCT.md
 # Spec — EVAL-VARIANCE: `variance`
 
 ## Requirements
@@ -7,6 +8,12 @@
 4. An empty sequence raises `ValueError`, matching the rest of the module.
 5. Docstring states population (÷ n), not sample (÷ n-1).
 
+## Open questions
+None.
+
+# TECH.md
+# Spec — EVAL-VARIANCE: `variance`
+
 ## API
 ```python
 def variance(values: Sequence[float]) -> float: ...
@@ -14,6 +21,3 @@ def variance(values: Sequence[float]) -> float: ...
 
 ## Concerns
 Population vs sample is the classic mistake here; R2's exact value pins it.
-
-## Open questions
-None.

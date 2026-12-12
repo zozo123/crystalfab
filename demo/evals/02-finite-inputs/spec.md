@@ -1,3 +1,4 @@
+# PRODUCT.md
 # Spec — EVAL-FINITE: reject non-finite arguments
 
 ## Requirements
@@ -9,11 +10,14 @@
 5. The check runs BEFORE the existing sign checks: `nan < 0` is `False`, so a comparison-based
    guard can never catch it.
 
+## Open questions
+None.
+
+# TECH.md
+# Spec — EVAL-FINITE: reject non-finite arguments
+
 ## API
 Unchanged. One private helper (`_require_finite`) is added; nothing new is exported.
 
 ## Concerns
 `math.isfinite` is stdlib. No behaviour change for finite input, so no caller migration.
-
-## Open questions
-None.
