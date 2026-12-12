@@ -310,12 +310,9 @@ loops over time, and neither does the other's job. Currents of variants move thr
 (the installed `blueprints/*.toml` configs), eddies of repair form where evidence fails, and
 backpressure — budgets, gates, epoch fences — keeps search from flooding promotion.
 
-![Phase transitions: glass, unclear with many variants, flows to liquid, searching and annealing on evidence, then crystal, frozen exact bytes verified; a human promotes and merges, the merged improvement starts the next glass, and rejection returns as heredity through failure memory](../site/assets/figma-phase-transitions.png)
+![Phase transitions: glass (unclear intent) melts into liquid (bounded search in disposable worlds). Evidence freezes one crystal (verified exact bytes bound to a digest). Only a human can merge at the promotion gate.](../site/assets/diagram-03-return-trip-bright.png)
 
-![Membrane controls: the harness operator passes lease, spec, and budget through a membrane into a disposable Boat, Modal, OpenShell, islo, or local cell that never receives credentials and never publishes; evidence and candidate flow out through the membrane to a fail-closed evidence gate and human promotion](../site/assets/figma-membrane-controls.png)
-
-*Phase transitions and membrane controls, generated in
-[FigJam](https://www.figma.com/board/5sMIaK7ulHPq4u4HPfcLh9).*
+![Membrane controls: the human, harness, and CrystalFab surround disposable worlds. Intent, spec, budget, and lease flow inward; evidence, candidate, and digest flow outward. The worlds never receive credentials or publish.](../site/assets/diagram-01-nested-membranes-bright.png)
 
 | Component | Owns | Entry point |
 | --- | --- | --- |
