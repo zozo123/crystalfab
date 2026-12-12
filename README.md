@@ -19,12 +19,6 @@ kernel owns reality, Python is the fast experimental cortex. Alpha.
 [![CI](https://github.com/zozo123/crystalfab/actions/workflows/ci.yml/badge.svg)](https://github.com/zozo123/crystalfab/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-![Nested loops: a human holds intent and promotion; the AI harness is the outer driver with the factory inside it; agents search in disposable worlds with zero authority; evidence crystallizes and a human promotes](site/assets/figma-nested-loops.png)
-
-[![Watch: CrystalFab in 26 seconds](site/social-card.png)](https://zozo123.github.io/crystalfab/#video)
-
-▶ [CrystalFab in 26 seconds](https://app.heygen.com/video-agent/e9b580befd4540f9b1e1d6078430e97b) (HeyGen, watermarked)
-
 **Keep your flow. Keep your harness. Just add CrystalFab** — paste one prompt, your harness becomes the command center. No rip-and-replace.
 
 ## For agents: paste this prompt
@@ -40,7 +34,8 @@ bring the human one digest-bound decision. Prove the line first:
 uv sync --locked && uv run crystalfab demo
 ```
 
-Full operator prompt: [docs/agent-prompt.md](docs/agent-prompt.md).
+Full operator prompt: [docs/agent-prompt.md](docs/agent-prompt.md) ·
+agent contract: [AGENTS.md](AGENTS.md) · agent index: [llms.txt](site/llms.txt).
 
 ## Run it (20 seconds, no keys)
 
@@ -53,16 +48,42 @@ uv sync --locked && uv run crystalfab demo
 Scripted replay: no model key, no Airflow, no Docker. Inspect with
 `uv run swfactory state list`.
 
+## Watch it (26 seconds)
+
+[![Watch: CrystalFab in 26 seconds](site/social-card.png)](https://zozo123.github.io/crystalfab/#video)
+
+▶ [CrystalFab in 26 seconds](https://app.heygen.com/video-agent/e9b580befd4540f9b1e1d6078430e97b) (HeyGen, watermarked)
 
 ## How it flows
 
-**glass** (perturb, many variants) → **liquid** (anneal, select on evidence) →
+**glass** (unclear) → **liquid** (variants search, select on evidence) →
 **crystal** (freeze exact bytes, verify) → **promotion** (a human merges).
 Currents in, crystals out; membranes allow leases/spec/budget in and
 evidence/candidate out — never credentials, never publication.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/diagram-01-nested-membranes-dark.png">
+  <img src="site/assets/diagram-01-nested-membranes-bright.png" width="800" alt="Nested membranes: Human (intent in, promotion out) contains Harness (command center), which contains CrystalFab (evidence gate), which contains disposable Worlds with zero authority. Intent, spec, budget and lease cross inward; evidence, candidate and digest cross outward; credentials never go in and publication never comes out. Freedom increases inward, authority increases outward">
+</picture>
 
-![CrystalFab diagrams: nested membranes IN/OUT/NEVER, harness command center, return trip glass-liquid-crystal-promotion, slot into your existing flow](site/assets/figma-diagrams.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/diagram-02-command-center-dark.png">
+  <img src="site/assets/diagram-02-command-center-bright.png" width="800" alt="Harness command center: you hand intent to your harness (Claude, Codex, Kimi or Grok) with CrystalFab loaded and get one decision back. Lease, spec and budget go down into disposable worlds (Boat, islo, local today; Modal and OpenShell planned); evidence and candidates come back up. Cells have zero authority, no credentials, and none publish">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/diagram-03-return-trip-dark.png">
+  <img src="site/assets/diagram-03-return-trip-bright.png" width="800" alt="The return trip as a phase change: glass (unclear, not checkable yet) melts into liquid (bounded variants search in disposable worlds), evidence freezes one crystal (exact bytes, verified and digest-bound), and it passes one promotion gate where only you merge">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/diagram-04-keep-your-flow-dark.png">
+  <img src="site/assets/diagram-04-keep-your-flow-bright.png" width="800" alt="Keep your flow: issues, harness, CI and merge are kept as they are; CrystalFab is added between your harness and your checks by pasting one prompt. No rip-and-replace">
+</picture>
+
+Same factory, two membranes: human sees the crystal, agent sees the protocol. The
+[site](https://zozo123.github.io/crystalfab/) has a HUMAN | AGENT switch; diagram sources are
+generated SVG in [`site/assets/`](site/assets).
 
 ## Where it sits
 

@@ -4,8 +4,8 @@
   "description": "GitHub issues to reviewed pull requests with coding agents, Airflow, verification, and human approval gates.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#faf6ef",
+  "theme_color": "#faf6ef",
   "icons": [
     {
       "src": "favicon.svg",

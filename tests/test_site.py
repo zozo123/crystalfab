@@ -97,12 +97,41 @@ def test_homepage_accessibility_and_discovery_contract() -> None:
     assert_local_references_exist(page)
 
 
-def test_homepage_loads_no_script() -> None:
-    """No executable script; the one allowed script element is inert JSON-LD structured data."""
-    source, _ = parse_page("index.html")
+def test_homepage_loads_no_external_script() -> None:
+    """Two script elements, both inline: inert JSON-LD, and the mode toggle + copy buttons.
 
-    assert source.count("<script") == 1
+    The HUMAN | AGENT switch has to persist a choice and the copy buttons have to reach the
+    clipboard, so the page carries one small inline script. It still loads nothing: no ``src``,
+    no import, no network call, and the page works without it (the mode then follows
+    ``prefers-color-scheme`` and the controls it would drive are hidden)."""
+    source, _ = parse_page("index.html")
+    scripts = re.findall(r"<script\b([^>]*)>(.*?)</script>", source, re.S)
+
+    assert source.count("<script") == len(scripts) == 2
     assert '<script type="application/ld+json">' in source
+    for attributes, body in scripts:
+        assert "src=" not in attributes
+        for loader in ("import(", "fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "eval(", "document.write"):
+            assert loader not in body, loader
+    assert "html:not([data-mode]) .mode-switch" in (SITE / "styles.css").read_text()
+
+
+def test_mode_toggle_is_two_labelled_buttons_with_pressed_state() -> None:
+    """HUMAN | AGENT is a pair of real buttons carrying ``aria-pressed``, and every diagram ships
+    one image per mode so neither mode shows the other's ground."""
+    source, page = parse_page("index.html")
+
+    toggles = re.findall(r'<button type="button" data-mode-set="(human|agent)" aria-pressed="(true|false)"', source)
+    assert toggles == [("human", "true"), ("agent", "false")]
+    diagrams = [image["src"] for image in page.images if "/diagram-" in image.get("src", "")]
+    assert len(diagrams) == 8
+    assert sorted(diagrams) == sorted(
+        f"assets/diagram-{slug}-{mode}.svg"
+        for slug in ("01-nested-membranes", "02-command-center", "03-return-trip", "04-keep-your-flow")
+        for mode in ("bright", "dark")
+    )
+    assert 'src="assets/crystalfab-final-26s.mp4"' in source
+    assert (SITE / "assets" / "crystalfab-final-26s.mp4").stat().st_size > 100_000
 
 
 def test_sandbox_table_is_complete_and_honest() -> None:
