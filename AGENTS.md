@@ -1,6 +1,6 @@
-# SWFactory agent contract
+# CrystalFab agent contract
 
-This repository is **SWFactory**, an Airflow-governed software factory:
+This repository is **CrystalFab** (formerly SWFactory), an Airflow-governed software factory:
 
 `work order -> Cell -> Airflow -> bounded agent work -> evidence -> PR -> authorized merge`
 

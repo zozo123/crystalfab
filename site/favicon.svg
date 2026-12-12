@@ -1,9 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#07090d"/>
-  <rect x="7" y="7" width="50" height="50" rx="11" fill="#111a27" stroke="#67e8f9" stroke-opacity=".35"/>
-  <path d="M21 21h22M21 43h22M21 21v22M43 21v22" stroke="#67e8f9" stroke-opacity=".38" stroke-width="2"/>
-  <circle cx="21" cy="21" r="5" fill="#67e8f9"/>
-  <circle cx="43" cy="21" r="5" fill="#67e8f9"/>
-  <circle cx="21" cy="43" r="5" fill="#ff6b5e"/>
-  <circle cx="43" cy="43" r="5" fill="#9eed78"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="CrystalFab">
+  <path d="M60 8 L102 38 L88 104 L32 104 L18 38 Z" fill="none" stroke="#12171C" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M18 38 H102 M60 8 L44 38 L60 104 L76 38 Z" fill="none" stroke="#0D8C85" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="60" cy="38" r="7" fill="#F56B4D"/>
 </svg>

@@ -1,12 +1,12 @@
 #!/bin/sh
 # Install `swf`, the software factory's operator binary.
 #
-#   curl -fsSL https://zozo123.github.io/ariflow-swfactory/install.sh | sh
+#   curl -fsSL https://zozo123.github.io/crystalfab/install.sh | sh
 #
 # Or, for anyone who would rather read a script before running it — which is the correct instinct
 # for anything piped into a shell:
 #
-#   curl -fsSL https://zozo123.github.io/ariflow-swfactory/install.sh -o install.sh
+#   curl -fsSL https://zozo123.github.io/crystalfab/install.sh -o install.sh
 #   less install.sh && sh install.sh
 #
 # What it does: works out this machine's platform, resolves the release, downloads the archive AND

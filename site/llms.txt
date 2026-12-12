@@ -1,17 +1,17 @@
-# SWFactory by Yossi Eliaz
+# CrystalFab by Yossi Eliaz
 
-> SWFactory is an evolution engine for software factories, operated from inside an AI harness: AI coding agents search in disposable sandboxes (Boat / Modal / OpenShell / islo / local), Apache Airflow owns time, Rust owns durable reality, evidence crystallizes, and only a human promotes. Alpha.
+> CrystalFab is the evidence-gated agent factory: an evolution engine for software factories, operated from inside an AI harness: AI coding agents search in disposable sandboxes (Boat / Modal / OpenShell / islo / local), Apache Airflow owns time, Rust owns durable reality, evidence crystallizes, and only a human promotes. Alpha.
 
 Author: Yossi Eliaz — Principal Engineer, AI Systems at Incredibuild (islo.dev); AI agent sandboxes, Apache Airflow, Rust, LLM inference, genomics, physics.
 
 ## Links
-- Site: https://zozo123.github.io/ariflow-swfactory/
-- Code: https://github.com/zozo123/ariflow-swfactory
+- Site: https://zozo123.github.io/crystalfab/
+- Code: https://github.com/zozo123/crystalfab
 - Author profile: https://github.com/zozo123
 - Collected works: https://zozo123.github.io/
 - Professional site: https://yossieliaz.netlify.app/
 
 ## Quickstart
-`uv sync --locked && uv run swfactory demo` (scripted replay, no model calls, no keys).
+`uv sync --locked && uv run crystalfab demo` (scripted replay, no model calls, no keys).
 
-IndexNow key (Bing/Yandex): https://zozo123.github.io/ariflow-swfactory/54495e56535247c7293d9f1ca446ed0c.txt
+IndexNow key (Bing/Yandex): https://zozo123.github.io/crystalfab/54495e56535247c7293d9f1ca446ed0c.txt
