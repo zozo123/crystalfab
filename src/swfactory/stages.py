@@ -1626,7 +1626,7 @@ def plan(ctx: Ctx) -> StageResult:
         issue_id=ctx.issue.id,
         intent=ctx.read_artifact(f"{ctx.art}/intent.md"),
         spec=(
-            _validated_spec(ctx).product if ctx.blueprint is None or "spec" in ctx.blueprint.stages.order else "(none)"
+            _validated_spec(ctx).product if ctx.blueprint is None or "spec" in ctx.blueprint.order else "(none)"
         ),
         protected=_protected(ctx, "plan"),
         dialect=target_dialect(ctx),
@@ -2303,7 +2303,7 @@ def review(ctx: Ctx) -> StageResult:
     _assert_workspace_head(ctx, "review")
     base = ctx.state.read_control("base").strip()
     spec_text = (
-        _validated_spec(ctx).product if ctx.blueprint is None or "spec" in ctx.blueprint.stages.order else "(none)"
+        _validated_spec(ctx).product if ctx.blueprint is None or "spec" in ctx.blueprint.order else "(none)"
     )
     plan_text = ctx.read_artifact(f"{ctx.art}/plan.md")
     plan_data = _read_json(ctx, f"{ctx.art}/plan.json", None)
