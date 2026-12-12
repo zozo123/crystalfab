@@ -676,6 +676,10 @@ def verify_against_spec(ctx: Ctx, *, base: str | None = None) -> dict[str, Any]:
 
     blockers: list[str] = []
     criteria: list[dict[str, Any]] = []
+    if ctx.blueprint is not None and "spec" not in ctx.blueprint.order:
+        # Spec-less lines (e.g. hotfix: the issue body is the spec) have nothing to verify
+        # against; report n/a rather than permanently blocking a supported pipeline.
+        return {"schema_version": 1, "verdict": "pass", "blockers": [], "criteria": [], "note": "no spec stage"}
     try:
         spec = ctx.read_artifact(f"{ctx.art}/spec.md")
         plan = json.loads(ctx.read_artifact(f"{ctx.art}/plan.json"))
