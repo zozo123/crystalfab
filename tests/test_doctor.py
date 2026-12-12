@@ -831,3 +831,40 @@ def test_a_missing_islo_environment_is_a_preflight_refusal() -> None:
 
     assert [check.name for check in blocking] == ["islo environment"]
     assert "islo environment create --name swfactory" in blocking[0].fix
+
+
+def test_dark_worker_boundary_accepts_boring_inputs() -> None:
+    check = doctor.dark_worker_boundary({"PATH": "/usr/bin", "SWF_BACKEND_URL": "http://backend"})
+    assert check.ok
+    assert "GitHub token" in check.detail
+
+
+@pytest.mark.parametrize(
+    ("env", "config", "name"),
+    [
+        ({"GITHUB_TOKEN": "top-secret"}, None, "GITHUB_TOKEN"),
+        ({"SWF_PUBLISH_TOKEN": "top-secret"}, None, "SWF_PUBLISH_TOKEN"),
+        ({"SWF_CONTROL_PLANE_URL": "https://control"}, None, "SWF_CONTROL_PLANE_URL"),
+        ({"SWF_CREDENTIAL_BROKER_URL": "https://broker"}, None, "SWF_CREDENTIAL_BROKER_URL"),
+        ({"SWF_SECRET_INJECT_MODE": "host"}, None, "SWF_SECRET_INJECT_MODE"),
+        ({}, {"secret_env": ["TOP_SECRET"]}, "config.secret_env"),
+    ],
+)
+def test_dark_worker_boundary_fails_closed_without_reporting_values(
+    env: dict[str, str], config: dict[str, object] | None, name: str
+) -> None:
+    check = doctor.dark_worker_boundary(env, config)
+    assert not check.ok
+    assert check.required
+    assert name in check.detail
+    assert "top-secret" not in check.detail
+    assert "TOP_SECRET" not in check.detail
+
+
+def test_doctor_reports_dark_worker_boundary() -> None:
+    env = {**MANAGED_ENV, "GH_TOKEN": "never-print", "SWF_DARK_WORKER": "1"}
+    checks = by_name(run_doctor(cfg(), green(), root=ROOT, env=env))
+    check = checks["dark-worker boundary"]
+    assert not check.ok
+    assert "never-print" not in table(checks.values())
+    assert exit_code(checks.values()) == 1

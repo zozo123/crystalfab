@@ -69,6 +69,37 @@ _COMMAND_TIMEOUT_S = 120
 # (``cell_callback.transition`` and ``backend_scm.BackendScm`` both read exactly these).
 MANAGED_WORKER_VARS = ("SWF_BACKEND_URL", "SWF_BACKEND_TOKEN")
 
+# Inputs that would give untrusted Airflow worker or coding-cell code authority reserved for
+# the backend.  These are names/presence checks only: doctor reports must never contain values.
+_DARK_WORKER_EXACT = frozenset(
+    {
+        "GH_TOKEN",
+        "GITHUB_TOKEN",
+        "SWF_CREDENTIAL_BROKER_URL",
+        "SWF_CREDENTIAL_BROKER_TOKEN",
+        "SWF_SECRET_ENV",
+        "SECRET_ENV",
+    }
+)
+_DARK_WORKER_PREFIXES = (
+    "SWF_PUBLISH_",
+    "SWF_CONTROL_PLANE_",
+    "SWF_CREDENTIAL_BROKER_",
+    "SWF_SECRET_INJECT_",
+)
+_DARK_WORKER_CONFIG_KEYS = frozenset(
+    {
+        "github_token",
+        "gh_token",
+        "publication_credential",
+        "raw_publication_authority",
+        "control_plane_mutation",
+        "credential_broker_bypass",
+        "secret_env",
+        "implicit_secret_injection",
+    }
+)
+
 
 class DoctorCommandError(RuntimeError):
     """A doctor command exited non-zero (message carries the exit code and stderr head)."""
@@ -428,6 +459,40 @@ def managed_worker_fix() -> str:
     )
 
 
+
+def dark_worker_boundary(env: Mapping[str, str], config: Mapping[str, object] | None = None) -> Check:
+    """Fail closed when a worker/coding sandbox receives forbidden authority.
+
+    This is deliberately pure and injectable: callers pass the environment and optional
+    launch configuration being audited.  It checks only names and presence, never values.
+    """
+    forbidden = {
+        key
+        for key, value in env.items()
+        if value and (key in _DARK_WORKER_EXACT or key.startswith(_DARK_WORKER_PREFIXES))
+    }
+    config = config or {}
+    forbidden.update(
+        f"config.{key}"
+        for key, value in config.items()
+        if value is not None and key in _DARK_WORKER_CONFIG_KEYS
+    )
+    if forbidden:
+        names = ", ".join(sorted(forbidden))
+        return Check(
+            "dark-worker boundary",
+            False,
+            "forbidden authority input(s): " + names + " (values are never reported)",
+            "remove publication/control-plane/broker/secret-injection inputs from workers and cells; "
+            "use backend-owned capability leases",
+        )
+    return Check(
+        "dark-worker boundary",
+        True,
+        "no ambient GitHub token, publication authority, control-plane mutation, broker bypass, "
+        "or implicit secret injection",
+    )
+
 def _check_managed_workers(env: Mapping[str, str]) -> Check:
     """Can a backend-managed work cell reach the backend from inside the worker?
 
@@ -585,6 +650,13 @@ def run_doctor(
         checks.append(_check_claude(runner, required=True))
     checks.append(_check_blueprint(cfg.blueprint))
     checks.append(_check_factory_toml(cfg, runner, root))
+    # The backend coordinates are a worker-to-backend callback capability, not a raw
+    # publication credential; audit the projected coding-cell environment separately.
+    worker_env = {key: value for key, value in env.items() if key != "SWF_BACKEND_TOKEN"}
+    # `doctor` may execute on the backend host, where its publication token is legitimate.
+    # Only treat it as a dark-worker violation when callers supply an explicit worker projection.
+    if worker_env.get("SWF_DARK_WORKER") == "1":
+        checks.append(dark_worker_boundary(worker_env))
     checks.append(_check_managed_workers(env))
     return checks
 
