@@ -20,26 +20,83 @@ from typing import TYPE_CHECKING, Annotated, Any
 
 import typer
 
-from swfactory import blueprint as blueprint_mod
-from swfactory import metrics as metrics_mod
-from swfactory import runtime as runtime_mod
-from swfactory.agent import Agent
-from swfactory.approval_policy import SCRIPTED_REPLAY_FIXTURE
-from swfactory.blueprint import Blueprint
-from swfactory.config import FACTORY_ROOT, Config
-from swfactory.dispatch import DEFAULT_INBOX, DeliveryConflict, DeliveryInbox
+from swfactory.assets import ASSET_ROOT
 
 # Imported at module level, not deferred like the rest of `improve`: it is the default of a
 # typer option, which is evaluated when the command is declared. The module is stdlib-only.
 from swfactory.improvement_annealing import DEFAULT_ENROL_CAP
-from swfactory.models import RunReport, StageError
-from swfactory.runtime import build_ctx, ctx_for, job_config, job_run_dir
-from swfactory.scm import make_scm
-from swfactory.stages import Approver, Ctx, cli_approver, run_pipeline, setup, teardown
 
 if TYPE_CHECKING:
     from swfactory.adaptive_information import InformationBudgetDecision
+    from swfactory.agent import Agent
+    from swfactory.blueprint import Blueprint
+    from swfactory.config import Config
+    from swfactory.dispatch import DeliveryInbox
+    from swfactory.models import RunReport
     from swfactory.population_manifest import PopulationManifest
+    from swfactory.stages import Approver, Ctx
+
+# Heavy subsystems (blueprint/agent/config/runtime/stages: pydantic, provider and
+# sandbox graphs, ~0.5s of import) load inside the commands that use them, not at
+# CLI declaration time, so `swfactory --help`, `improve`, and `state` stay fast.
+# Typer defaults below therefore spell the same literals those modules declare;
+# tests/test_cli_startup.py pins them against drift.
+DEFAULT_BLUEPRINT = "factory"
+DEFAULT_INBOX = Path(".factory/webhooks/inbox.sqlite3")
+FACTORY_ROOT = ASSET_ROOT
+
+
+def setup(ctx: Ctx):  # noqa: ANN202 - stage result type lives in the deferred module
+    from swfactory.stages import setup as _setup
+
+    return _setup(ctx)
+
+
+def teardown(ctx: Ctx) -> None:
+    from swfactory.stages import teardown as _teardown
+
+    _teardown(ctx)
+
+
+def run_pipeline(ctx: Ctx, approver: Approver) -> RunReport:
+    from swfactory.stages import run_pipeline as _run_pipeline
+
+    return _run_pipeline(ctx, approver)
+
+
+_LAZY_ATTRS = {
+    "Agent": ("swfactory.agent", "Agent"),
+    "Blueprint": ("swfactory.blueprint", "Blueprint"),
+    "Config": ("swfactory.config", "Config"),
+    "DeliveryConflict": ("swfactory.dispatch", "DeliveryConflict"),
+    "DeliveryInbox": ("swfactory.dispatch", "DeliveryInbox"),
+    "RunReport": ("swfactory.models", "RunReport"),
+    "StageError": ("swfactory.models", "StageError"),
+    "blueprint_mod": ("swfactory", "blueprint"),
+    "build_ctx": ("swfactory.runtime", "build_ctx"),
+    "cli_approver": ("swfactory.stages", "cli_approver"),
+    "ctx_for": ("swfactory.runtime", "ctx_for"),
+    "job_config": ("swfactory.runtime", "job_config"),
+    "job_run_dir": ("swfactory.runtime", "job_run_dir"),
+    "make_scm": ("swfactory.scm", "make_scm"),
+    "metrics_mod": ("swfactory", "metrics"),
+    "runtime_mod": ("swfactory", "runtime"),
+}
+
+
+def __getattr__(name: str) -> Any:
+    """Resolve formerly module-level heavy names on first attribute access.
+
+    Keeps ``cli.Config`` / ``cli.build_ctx`` / ... working for callers and
+    monkeypatching without paying their import cost at declaration time.
+    """
+    target = _LAZY_ATTRS.get(name)
+    if target is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import importlib
+
+    return getattr(importlib.import_module(target[0]), target[1])
+
 
 app = typer.Typer(
     help="SWFactory: GitHub issues to reviewed pull requests (alpha).",
@@ -165,11 +222,15 @@ SCRIPTED_BANNER = "SCRIPTED REPLAY — agent=scripted, no model calls"
 # ---------------------------------------------------------------- wiring shared by run/demo
 
 
-def run_ctx(ctx: Ctx, approver: Approver = cli_approver, *, keep_sandbox: bool = False) -> RunReport:
+def run_ctx(ctx: Ctx, approver: Approver | None = None, *, keep_sandbox: bool = False) -> RunReport:
     """``setup`` then the blueprint's pipeline walk; the report also lands in
     ``<run_dir>/report.json``. The sandbox is closed afterwards, on success or failure, as the DAG's
     teardown does (a local directory is kept either way); ``keep_sandbox`` leaves a remote cell up
     for inspection or a rerun with the same ``--run-id``."""
+    if approver is None:
+        from swfactory.stages import cli_approver
+
+        approver = cli_approver
     try:
         result = setup(ctx)
         print(f"{'setup':<16} {result.status:<8} {result.duration_s:6.1f}s  sandbox={ctx.sb.name}")
@@ -184,7 +245,7 @@ def run_ctx(ctx: Ctx, approver: Approver = cli_approver, *, keep_sandbox: bool =
 def execute(
     cfg: Config,
     *,
-    approver: Approver = cli_approver,
+    approver: Approver | None = None,
     run_dir: Path | None = None,
     agent: Agent | None = None,
     blueprint: Blueprint | None = None,
@@ -195,12 +256,17 @@ def execute(
     its ``pipeline()`` is the walk order. ``run``/``demo`` go through ``_run_jobs`` instead, which
     derives the config from the (blueprint, job) pair.
     """
+    from swfactory import blueprint as blueprint_mod
+    from swfactory.runtime import ctx_for, job_run_dir
+
     bp = blueprint if blueprint is not None else blueprint_mod.load(cfg.blueprint)
     ctx = ctx_for(cfg, blueprint=bp, run_dir=run_dir or job_run_dir(cfg), agent=agent)
     return run_ctx(ctx, approver)
 
 
 def _load_blueprint(name_or_path: str) -> Blueprint:
+    from swfactory import blueprint as blueprint_mod
+
     with _fail("blueprint error", OSError, ValueError):
         return blueprint_mod.load(name_or_path)
 
@@ -227,6 +293,10 @@ def _run_jobs(
     fan-out makes, so an operator can run by hand exactly what the cron would have started, with
     every skipped issue and its reason on the terminal (and in ``.factory/backlog/<line>.jsonl``).
     """
+    from swfactory import runtime as runtime_mod
+    from swfactory.models import StageError
+    from swfactory.runtime import build_ctx, job_config
+
     run_id = overrides.pop("run_id", None) or uuid.uuid4().hex[:8]
     if not issues and bp.trigger.backlog is not None:
         from swfactory.intake_governance import drain_line
@@ -291,7 +361,7 @@ def run(
         list[str] | None,
         typer.Option(help="GitHub issue number or path to a front-matter .md (repeatable); omit to drain the backlog"),
     ] = None,
-    blueprint: Annotated[str, typer.Option(help="blueprints/<name>.toml or a path")] = blueprint_mod.DEFAULT_BLUEPRINT,
+    blueprint: Annotated[str, typer.Option(help="blueprints/<name>.toml or a path")] = DEFAULT_BLUEPRINT,
     target: Annotated[
         list[str] | None, typer.Option(help="only these blueprint targets (owner/name, repeatable)")
     ] = None,
@@ -429,6 +499,25 @@ def improve(
         f"[{heat.mode} T={heat.temperature:.2f} budget={heat.budget}] {heat.reason}\n",
         err=as_json or as_issues,
     )
+    # Failure memory is prior information only: recall is reported to the operator
+    # and never feeds ranking, gates, or authority. A malformed store is named,
+    # not silently treated as an empty prior, and never suppresses the assessment.
+    failure_store = where / ".factory" / "failure-memory"
+    if failure_store.is_dir():
+        from swfactory.failure_memory import FailureMemory, FailureMemoryError
+
+        try:
+            recalled = FailureMemory(failure_store).recall_all()
+        except FailureMemoryError as exc:
+            typer.echo(f"failure memory: unreadable retained state ({exc}); prior ignored", err=True)
+        else:
+            if recalled:
+                repairs = sum(1 for item in recalled if item.successful_repair_class)
+                typer.echo(
+                    f"failure memory: {len(recalled)} retained repair observation(s), "
+                    f"{repairs} with a successful repair class (advisory prior only)",
+                    err=True,
+                )
     if as_json:
         _echo_json(assessment.to_dict())
         return
@@ -522,6 +611,8 @@ def demo(
 ) -> None:
     """Run the default line on demo/issue.md: scripted replay by default, the real path with
     --real."""
+    from swfactory.approval_policy import SCRIPTED_REPLAY_FIXTURE
+
     preset = (
         {"agent": "claude", "sandbox": "islo", "scm": "github", "approve": "prompt"}
         if real
@@ -535,7 +626,7 @@ def demo(
             "gate_replay": str(SCRIPTED_REPLAY_FIXTURE),
         }
     )
-    bp = _load_blueprint(blueprint_mod.DEFAULT_BLUEPRINT)
+    bp = _load_blueprint(DEFAULT_BLUEPRINT)
     if fusion:
         from swfactory.blueprint import FusionSpec
 
@@ -568,6 +659,8 @@ def metrics(
     root: Annotated[Path, typer.Option(help="checkout to scan for docs/factory/*/metrics.json")] = Path("."),
 ) -> None:
     """Summarise every committed run: first-pass rate, iterations, cycle time, findings, cost."""
+    from swfactory import metrics as metrics_mod
+
     runs = metrics_mod.load_all(root)
     typer.echo(metrics_mod.table(metrics_mod.summarize(runs)))
 
@@ -579,7 +672,7 @@ def approve(
     reject: Annotated[bool, typer.Option(help="reject instead of approve")] = False,
     blueprint: Annotated[
         str, typer.Option(help="blueprint name (= DAG id) or blueprints/*.toml path")
-    ] = blueprint_mod.DEFAULT_BLUEPRINT,
+    ] = DEFAULT_BLUEPRINT,
     map_index: Annotated[int, typer.Option(help="job index within the run (issues x targets)")] = 0,
     airflow_url: Annotated[str, typer.Option(envvar="AIRFLOW_URL")] = "http://localhost:8080",
     token: Annotated[str | None, typer.Option(envvar="AIRFLOW_TOKEN", help="API JWT")] = None,
@@ -623,6 +716,8 @@ def maintain(
 ) -> None:
     """Maintain stage: detect metric breaches per bands.yaml; act by tier (log/diagnose/propose)."""
     from swfactory import maintain as maintain_mod
+    from swfactory.config import Config
+    from swfactory.scm import make_scm
 
     cfg = Config(issue="maintain", scm=scm, approve="auto")  # type: ignore[arg-type]
     run_dir = Path(".factory") / cfg.run_id
@@ -756,6 +851,7 @@ def state_reaccept(
     Backend-managed Cells re-accept by advancing their epoch through the backend instead.
     """
     from swfactory import accepted_inputs
+    from swfactory.models import StageError
     from swfactory.paths import confined_path, validate_run_id
     from swfactory.state import RunState
 
@@ -773,6 +869,7 @@ def state_calls(
 ) -> None:
     """Print saved call identities, reservations and observations as JSON without launching work."""
     from swfactory.call_observations import ReconciliationRefused, list_calls
+    from swfactory.models import StageError
     from swfactory.state import RunBusyError
 
     with (
@@ -794,6 +891,7 @@ def state_reconcile_call(
 ) -> None:
     """Reconcile saved provider usage on an identified operator's explicit attestation."""
     from swfactory.call_observations import ReconciliationRefused, reconcile_call
+    from swfactory.models import StageError
     from swfactory.state import RunBusyError
 
     with (
@@ -895,6 +993,8 @@ def webhook_serve(
             orders = webhook_mod.WorkOrders(webhook_mod._safe_backend_base(backend_url), token)
         else:
             provider = webhook_mod.token_provider_from_env(airflow_url)
+        from swfactory.dispatch import DeliveryInbox
+
         queue = DeliveryInbox(inbox, max_pending=max_pending)
         if orders is None:
             queue.bind(airflow_url=webhook_mod._safe_airflow_base(airflow_url))
@@ -926,6 +1026,8 @@ def _webhook_inbox(path: Path) -> DeliveryInbox:
     if not path.expanduser().is_file():
         typer.echo(f"webhook inbox does not exist: {path}", err=True)
         raise typer.Exit(3)
+    from swfactory.dispatch import DeliveryInbox
+
     with _fail("webhook inbox unavailable", OSError, ValueError, sqlite3.Error, code=1):
         return DeliveryInbox(path)
 
@@ -987,6 +1089,8 @@ def webhook_retry(
 ) -> None:
     """Requeue one dead delivery with the SAME run id. Does not rerun an existing Airflow job."""
     import sqlite3
+
+    from swfactory.dispatch import DeliveryConflict
 
     try:
         receipt = _webhook_inbox(inbox).retry(delivery_id)
@@ -1212,6 +1316,7 @@ def claim_cmd(
     command that both reports and mutates would hide which of the two happened.
     """
     from swfactory import work_claim
+    from swfactory.config import Config
     from swfactory.publication_identity import instance_id, publication_key
     from swfactory.runtime import locate
     from swfactory.scm import parse_issue_file
@@ -1243,7 +1348,7 @@ def claim_cmd(
 def doctor(
     blueprint: Annotated[
         str, typer.Option(help="blueprints/<name>.toml or a path whose sandbox/targets to check")
-    ] = blueprint_mod.DEFAULT_BLUEPRINT,
+    ] = DEFAULT_BLUEPRINT,
     repo: Annotated[str | None, typer.Option(help="owner/name of the target repo")] = None,
     target_dir: Annotated[str | None, typer.Option(help="subdir in the target repo")] = None,
     agent: Annotated[str, typer.Option(help="claude | scripted")] = "claude",
@@ -1253,7 +1358,9 @@ def doctor(
     json_out: Annotated[bool, typer.Option("--json", help="machine-readable report")] = False,
 ) -> None:
     """Pre-flight the selected agent, sandbox, SCM, blueprint, and target contract."""
+    from swfactory import blueprint as blueprint_mod
     from swfactory import doctor as doctor_mod
+    from swfactory.config import Config
 
     try:
         bp = blueprint_mod.load(blueprint)

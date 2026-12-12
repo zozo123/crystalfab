@@ -10,10 +10,14 @@ from typing import Any
 def factory_efficiency(records: Iterable[Mapping[str, Any]]) -> dict[str, float | int | None]:
     """Aggregate merge, cost, human-time, and autonomous-shipping metrics.
 
-    A record counts as merged when its ``merged`` value is truthy.  Spend and gate
-    minutes are summed from ``inference_spend`` and ``human_gate_minutes``;
-    malformed or negative values fail closed by contributing no value.  Human code
-    edits are identified by a truthy ``human_code_edits`` value.
+    A record counts as merged only when its ``merged`` value is exactly ``True``:
+    truthiness would count the string ``"false"`` as a merge and fabricate the
+    denominator every ratio here divides by.  Spend and gate minutes are summed
+    from ``inference_spend`` and ``human_gate_minutes``; malformed or negative
+    values fail closed by contributing no value.  A merged record counts as
+    shipped without human edits only when ``human_code_edits`` is ``False`` or
+    absent; any other value, malformed included, fails closed against inflating
+    the autonomy percentage.
     """
     merged = 0
     spend = 0.0
@@ -21,12 +25,12 @@ def factory_efficiency(records: Iterable[Mapping[str, Any]]) -> dict[str, float 
     shipped_without_human_edits = 0
 
     for record in records:
-        if not record.get("merged"):
+        if record.get("merged") is not True:
             continue
         merged += 1
         spend += _nonnegative_number(record.get("inference_spend"))
         gate_minutes += _nonnegative_number(record.get("human_gate_minutes"))
-        if not record.get("human_code_edits"):
+        if record.get("human_code_edits") in (False, None):
             shipped_without_human_edits += 1
 
     human_hours = gate_minutes / 60

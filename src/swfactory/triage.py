@@ -38,6 +38,12 @@ def classify(
     Unknown or contradictory signals fail closed to ``needs-info``.  ``size`` is deliberately
     observational: a large issue still belongs at specification, rather than being dispatched.
     """
+    # Malformed intake fails closed to needs-info; it must never crash the
+    # classifier or be silently coerced into a dispatchable outcome.
+    if not isinstance(title, str) or not isinstance(body, str) or not isinstance(labels, (list, tuple)):
+        return Triage(Outcome.NEEDS_INFO, ("unrecognized_signal",))
+    if any(not isinstance(label, str) for label in labels):
+        return Triage(Outcome.NEEDS_INFO, ("unrecognized_signal",))
     normalized_labels = frozenset(label.strip().casefold() for label in labels if label.strip())
     reasons: list[str] = []
     if not title.strip() or not body.strip():
