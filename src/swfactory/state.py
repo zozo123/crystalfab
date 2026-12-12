@@ -59,14 +59,15 @@ def _ensure_directory(path: Path) -> None:
     """Persist each newly created directory before writing evidence beneath it."""
     if path.is_dir():
         return
-    if path.exists():
-        raise NotADirectoryError(str(path))
     _ensure_directory(path.parent)
     try:
         path.mkdir(mode=0o700)
     except FileExistsError:
+        # A concurrent writer may have created the directory between the
+        # is_dir check and mkdir; that is success, not a type conflict.
         if not path.is_dir():
-            raise
+            raise NotADirectoryError(str(path)) from None
+        return
     _sync_directory(path.parent)
 
 
