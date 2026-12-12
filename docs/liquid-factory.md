@@ -17,7 +17,7 @@ evidence, and brings only crystallized changes to a human for promotion.
   │                                                                        │
   │  FACTORY LOOP   Airflow = time · Rust = reality/fence · backend = law  │
   │  ┌──────────────────────────────────────────────────────────────────┐  │
-  │  │  INNER LOOP (per Cell, disposable world: Boat / Modal / islo / local)     │  │
+  │  │  INNER LOOP (per Cell, disposable world: Boat / Modal / OpenShell / islo / local)     │  │
   │  │  agent searches: intent → PRODUCT/TECH spec → plan → build/test  │  │
   │  │  → review → verify-vs-spec. No authority. No credentials.        │  │
   │  └──────────────────────────────────────────────────────────────────┘  │
@@ -83,11 +83,11 @@ Work changes phase; it does not climb a stack.
   idea → evidence → contract → Rust invariant. Rust never runs inside a work cell.
 - **Python is the experimental cortex.** Stages, search, and selection evolve fast in
   Python; what survives evidence gets frozen into contracts and Rust.
-- **Boat / Modal / islo / local are disposable worlds.** Spawn, fork, kill. Worlds are
-  cheap; evidence is what survives them. Shipped sandbox adapters today are
-  local/SRT/Docker/islo/toolset/Boat; Modal Sandboxes fit the same cell contract
-  (spawn/kill, zero authority, evidence out) and are a planned adapter, not a shipped
-  one — the capability inventory is the truth for support claims.
+- **Boat / Modal / OpenShell / islo / local are disposable worlds.** Spawn, fork, kill.
+  Worlds are cheap; evidence is what survives them. The sandbox kinds the code accepts
+  today are local, SRT, Docker, islo, toolset, and Boat. Modal Sandboxes and OpenShell
+  fit the same cell contract (spawn/kill, zero authority, evidence out) and are planned
+  adapters on the roadmap — the capability inventory is the truth for support claims.
 - **Formal rungs** (TLA+ model today; Lean/Anneal-style receipts as the next rung, see
   `docs/formal-correctness.md`) prove kernel invariants. A proof receipt is evidence
   input to a crystal — never a substitute for tests, review, or human promotion.
