@@ -532,10 +532,15 @@ def test_shadow_improvement_adoption_requires_an_explicit_adopt_decision() -> No
 
     assert require_human_adoption(proposal) is proposal
 
+
 def test_shadow_improvement_rejected_decision_also_fails_closed() -> None:
     from swfactory.self_improvement import AdoptionError, HumanDecision, ImprovementProposal, require_human_adoption
+
     proposal = ImprovementProposal(
-        "Change prompt", ("review finding",), "reduce misses", "measure next ten runs",
+        "Change prompt",
+        ("review finding",),
+        "reduce misses",
+        "measure next ten runs",
         human_decision=HumanDecision.REJECT,
     )
     with pytest.raises(AdoptionError, match="explicit human decision"):
