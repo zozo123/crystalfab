@@ -50,7 +50,7 @@
       <section id="top" class="hero">
         <p class="label">SWFactory · Alpha</p>
         <p class="byline">By <a href="https://yossieliaz.netlify.app/">Yossi Eliaz</a></p>
-        <h1>Agents write the patch. Airflow runs the line. A person approves and merges.</h1>
+        <h1>Your harness drives. Agents search. Evidence crystallizes. A human promotes.</h1>
         <p class="lede">
           SWFactory is an evolution engine for software factories, operated from inside an AI
           harness: the harness loads the factory as a protocol, spawns disposable worlds (Boat / Modal / OpenShell / islo / local), runs
@@ -58,7 +58,10 @@
           agents search without authority or credentials, and only a human promotes a
           crystallized, digest-bound change to merged reality. Alpha.
         </p>
-        <img src="loops.svg" alt="Nested loops: human promotion above harness-operated evolution, factory loop, and inner agent search; glass to liquid to crystal to merged" style="max-width:100%;height:auto" />
+        <img src="assets/figma-nested-loops.png" alt="Nested loops: a human holds intent and promotion; inside, the AI harness is the outer driver with the factory inside it; agents search in disposable Boat, Modal, OpenShell, islo, or local worlds with zero authority; leases, spec, and budget flow in, evidence and candidate flow out, and an evidence crystal reaches the human, who promotes or kills" style="max-width:100%;height:auto" />
+        <p class="note">Loops inside loops, controls only at the membranes. Diagram generated in <a href="https://www.figma.com/board/5sMIaK7ulHPq4u4HPfcLh9">FigJam</a>; Modal and OpenShell are planned world substrates with no adapter yet. Work changes state: glass (unclear) to liquid (searching) to crystal (checkable) to human promotion.</p>
+        <img src="assets/figma-phase-transitions.png" alt="Phase transitions: glass, unclear with many variants, flows to liquid, searching and annealing on evidence, then crystal, frozen exact bytes verified; a human promotes and merges, and rejection returns as heredity through failure memory" style="max-width:100%;height:auto" />
+        <img src="assets/figma-membrane-controls.png" alt="Membrane controls: lease, spec, and budget flow through a membrane into a disposable cell that never receives credentials and never publishes; evidence and candidate flow out to a fail-closed evidence gate and human promotion" style="max-width:100%;height:auto" />
         <div class="actions">
           <a class="primary" href="#quickstart">Run the local demo</a>
           <a href="https://github.com/zozo123/ariflow-swfactory">Read the source</a>
@@ -70,7 +73,7 @@
         <p>Copy-paste into any AI harness to make it a SWFactory operator:</p>
         <pre><code>Load SWFactory from https://github.com/zozo123/ariflow-swfactory - clone it, then
 read README.md, AGENTS.md, docs/liquid-factory.md, factory.toml, the relevant
-blueprint (blueprints/*.toml), and skills/swfactory/SKILL.md in full before acting.
+channel config (blueprints/*.toml), and skills/swfactory/SKILL.md in full before acting.
 You are now the operator of this evolution engine for software factories. The
 factory is a protocol you load and drive, not a service you call.
 Inner agents search in disposable worlds (Boat / Modal / OpenShell / islo / local) with NO authority/credentials and NEVER
@@ -111,7 +114,7 @@ uv run swfactory demo</code></pre>
         <ol class="steps">
           <li>
             <strong>1. Submit a GitHub issue.</strong>
-            <span>A GitHub issue selects a versioned blueprint and target.</span>
+            <span>A GitHub issue opens a current through a versioned channel config toward a target.</span>
           </li>
           <li>
             <strong>2. Create one durable Cell.</strong>
@@ -240,11 +243,12 @@ uv run swfactory demo</code></pre>
         </div>
       </section>
 
-      <section id="blueprints">
-        <h2>Blueprints are routes, not schedulers</h2>
+      <section id="channels">
+        <h2>Channels shape the current, Airflow keeps time</h2>
         <p>
-          A blueprint defines steps, limits, approvals, and sandbox choice. It compiles into work
-          that Airflow schedules. Astronomer Blueprint users can expose the same route as
+          A channel config (the installed <code>blueprints/*.toml</code> files) defines steps,
+          limits, approvals, and sandbox choice. It shapes work that Airflow schedules;
+          it never schedules anything itself. Astronomer users can expose the same channel as
           <code>software_factory</code> without creating a second lifecycle authority.
         </p>
         <p>

@@ -1,31 +1,37 @@
 # SWFactory
 
-GitHub issues to reviewed pull requests with coding agents, Airflow, and approval gates. Alpha.
+**Your harness drives. Agents search. Evidence crystallizes. A human promotes.**
+
+SWFactory is a liquid evolution engine for software factories. GitHub issues flow in; reviewed
+pull requests flow out, each carrying the evidence that earned it. Load the factory into your AI
+harness (Claude Code, Codex, or any agent) and the harness becomes the operator: it spins
+disposable worlds up and down, breeds variants, lets currents of search run where they are cheap,
+and brings you one digest-bound decision instead of a transcript. Agents made patches cheap; they
+did not make trust cheap. So search is plentiful and authority is scarce: one explicit human act.
+
+**Airflow owns time. Rust owns reality. A human promotes.** Alpha. Even this README is fenced:
+CI fails if a sentence here overstates a capability claim. Canonical framing:
+[docs/liquid-factory.md](docs/liquid-factory.md); naming and end-product proposal:
+[docs/branding.md](docs/branding.md).
 
 [![CI](https://github.com/zozo123/ariflow-swfactory/actions/workflows/ci.yml/badge.svg)](https://github.com/zozo123/ariflow-swfactory/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-SWFactory turns an accepted work order into a reviewed change whose evidence and authority survive
-the workers that produced it. Apache Airflow (pinned to **3.3.2**) schedules the line; agents run in
-bounded work cells; trusted code runs the product tests; the trusted backend owns publication.
-On the default line a person approves the intent and the plan, and a person merges the pull request.
+[Load it into your harness](#for-ai-agents-load-the-factory) ·
+[Run the keyless demo](#quickstart) · [How it works](#how-it-works) ·
+[Choose a run](#choose-a-run) · [Docs site](https://zozo123.github.io/ariflow-swfactory/)
 
-**The harness is the operator.** SWFactory is an evolution engine for software factories that an
-AI harness (Claude Code, Codex, any agent) loads *within itself* as a protocol — membrane, kernel,
-evidence rules — then drives: spawning and killing disposable worlds (Boat / Modal / OpenShell / islo / local), running
-variants, selecting on evidence, and bringing only crystallized, digest-bound changes to a human
-for promotion. Airflow owns time, Rust owns durable reality, Python is the experimental cortex,
-and search can never mint truth or authority. Canonical framing:
-[docs/liquid-factory.md](docs/liquid-factory.md).
+![Nested loops: a human holds intent and promotion; inside, the AI harness is the outer driver with the factory inside it; agents search in disposable Boat, Modal, OpenShell, islo, or local worlds with zero authority; leases, spec, and budget flow in, evidence and candidate flow out, and an evidence crystal reaches the human, who promotes or kills](site/assets/figma-nested-loops.png)
 
-```text
-  HUMAN (promotion)  <- digest gates · merge
-  OUTER LOOP   evolution: heredity · shadow · selection        [harness-operated]
-    FACTORY LOOP  Airflow=time · Rust=reality/fence · backend=law
-      INNER LOOP  agent searches in a disposable world, no authority
-     lease in -> | membrane | -> evidence crystal out
-  glass (unclear) -> liquid (searching) -> crystal (checkable) -> human merge
-```
+*Loops inside loops, controls only at the membranes. Diagram generated in
+[FigJam](https://www.figma.com/board/5sMIaK7ulHPq4u4HPfcLh9); Modal and OpenShell are planned
+world substrates with no adapter yet.*
+
+Work changes state, it does not climb a stack: **glass** (unclear, perturb, many variants) →
+**liquid** (searching, anneal, select on evidence) → **crystal** (frozen exact bytes, verify) →
+**promotion** (a human merges). Rejection is not waste: it returns as heredity through failure
+memory. Disposable worlds today are Boat, islo, and local replay, with Modal and OpenShell as
+planned substrates. Python is the experimental cortex; search can never mint truth or authority.
 
 ## For AI agents: load the factory
 
@@ -33,7 +39,7 @@ Copy-paste this into any AI harness to make it a SWFactory operator:
 
 ```text
 Load SWFactory from https://github.com/zozo123/ariflow-swfactory — clone it, then read
-README.md, AGENTS.md, docs/liquid-factory.md, factory.toml, the relevant blueprint
+README.md, AGENTS.md, docs/liquid-factory.md, factory.toml, the relevant channel config
 (blueprints/*.toml), and skills/swfactory/SKILL.md in full before acting. You are now
 the operator of this evolution engine for software factories. The factory is a
 protocol you load and drive, not a service you call.
@@ -50,7 +56,7 @@ Loops and membranes:
 Operate:
 - Prove the line first: uv sync --locked && uv run swfactory demo (no keys needed).
 - Submit work with one stable identity: swf submit --harness <you> --factory-id <id> --issue <n>
-- Inspect, don't trust prose: swf herd, uv run swfactory state list/inspect, doctor.
+- Inspect, don't trust prose: uv run swfactory herd, uv run swfactory state list/inspect, swf doctor.
 - Phase discipline: glass (unclear -> triage needs-info/wait, do not dispatch) ->
   liquid (bounded variants, budgets, failure memory as prior only) -> crystal
   (intent, PRODUCT.md/TECH.md digest-bound, plan, approvals, review, verify.json,
@@ -94,7 +100,7 @@ target** becomes a mapped job. Agents never hold GitHub publishing credentials; 
 2. **Intent** stage writes `intent.md`; a human gate approves or rejects that digest.
 3. **Spec** produces digest-bound `PRODUCT.md` + `TECH.md`; **plan** produces `plan.json` / `plan.md`; a human gate approves the plan.
 4. **Build and test** runs bounded agent work, then the product's verification commands from `factory.toml`.
-5. Failed builds can **fix** within the blueprint budget, then re-enter build and test.
+5. Failed builds can **fix** within the channel budget, then re-enter build and test.
 6. **Review** applies `REVIEW.md` with a bounded repair round.
 7. **Deliver** publishes a PR (or a labeled `[REJECTED]` / `[BLOCKED]` evidence PR) with `docs/factory/<issue>/`.
 8. **Human merge** (or the experimental docs-only autonomous path) decides whether the change lands.
@@ -103,7 +109,7 @@ target** becomes a mapped job. Agents never hold GitHub publishing credentials; 
 ```mermaid
 flowchart TD
     I["GitHub issue / work order"] --> S["Backend admits Cell<br/>epoch + accepted inputs"]
-    S --> A["Airflow DAG from blueprint<br/>dags/blueprints.py"]
+    S --> A["Airflow DAG from channel config<br/>dags/blueprints.py"]
     A --> J["Mapped job: issue × target"]
     J --> T["Intent → Spec → Plan"]
     T --> G1{"Approve intent & plan?"}
@@ -144,7 +150,7 @@ Host journals under `.factory/` are control state, kept outside the coding agent
 
 | Need | Mechanism |
 | --- | --- |
-| Repeatable delivery | Versioned TOML blueprints and a product `factory.toml` verification contract |
+| Repeatable delivery | Versioned TOML channel configs and a product `factory.toml` verification contract |
 | Human control | Intent and plan approvals bound to artifact digests |
 | Parallel work | Airflow task mapping over issue × target jobs with bounded concurrency |
 | Bounded execution | Stage budgets, timeouts, build attempts, and review repair limits |
@@ -369,9 +375,21 @@ see [model gateway setup](docs/model-gateways.md). The factory never forwards `D
 
 ## How it works
 
+Freedom increases inward; authority increases outward. The harness loops over decisions, Airflow
+loops over time, and neither does the other's job. Currents of variants move through channels
+(the installed `blueprints/*.toml` configs), eddies of repair form where evidence fails, and
+backpressure — budgets, gates, epoch fences — keeps search from flooding promotion.
+
+![Phase transitions: glass, unclear with many variants, flows to liquid, searching and annealing on evidence, then crystal, frozen exact bytes verified; a human promotes and merges, the merged improvement starts the next glass, and rejection returns as heredity through failure memory](site/assets/figma-phase-transitions.png)
+
+![Membrane controls: the harness operator passes lease, spec, and budget through a membrane into a disposable Boat, Modal, OpenShell, islo, or local cell that never receives credentials and never publishes; evidence and candidate flow out through the membrane to a fail-closed evidence gate and human promotion](site/assets/figma-membrane-controls.png)
+
+*Phase transitions and membrane controls, generated in
+[FigJam](https://www.figma.com/board/5sMIaK7ulHPq4u4HPfcLh9).*
+
 | Component | Owns | Entry point |
 | --- | --- | --- |
-| Apache Airflow 3.3.2 | Managed lifecycle scheduling, mapped jobs, retries, and human approval waits | [Blueprint DAGs](dags/blueprints.py) |
+| Apache Airflow 3.3.2 | Managed lifecycle scheduling, mapped jobs, retries, and human approval waits | [Channel DAGs](dags/blueprints.py) |
 | Factory Cell control plane | Durable issue × target identity, epoch, and managed mutation records | [Cells](src/swfactory/cells.py), [backend](src/swfactory/backend/) |
 | Python `swfactory` | Stage execution, verification, trusted publication, local replay, and backend service | [Runtime](src/swfactory/runtime.py), [stages](src/swfactory/stages.py) |
 | Rust `swf` | Operator CLI/TUI for submission, gates, inspection, and delivery verification | [Operator reference](docs/swf.md) |
@@ -380,7 +398,7 @@ see [model gateway setup](docs/model-gateways.md). The factory never forwards `D
 ### Repo layout
 
 ```text
-blueprints/        production routes and their limits (one TOML → one Airflow DAG)
+blueprints/        production channels and their limits (one TOML → one Airflow DAG)
 dags/              Airflow DAG builders, approvals, and maintenance
 src/swfactory/     runtime, stages, adapters, state, policy, backend, CLI
 rust/              swf operator binary: domain, adapters, operations, TUI, CLI
@@ -466,7 +484,7 @@ For complementary partial repairs, the experimental
 [candidate fusion workflow](docs/campaign-fusion.md) runs bounded repair and diagnostic
 experiments, composes or synthesizes their contributions, checks the resulting program,
 and retains a passing fallback. Run `uv run swfactory demo --fusion` for the keyless
-end-to-end replay; trusted blueprints opt into the managed runtime with `[fusion]`.
+end-to-end replay; trusted channels opt into the managed runtime with `[fusion]`.
 
 ## Agent skills
 
@@ -503,7 +521,7 @@ contracts. Read capability claims at their demonstrated level:
 
 | Evidence | What it establishes |
 | --- | --- |
-| Local replay and scripted evals | Pipeline behavior, repair paths, policy outcomes, and retained artifacts |
+| Local replay and scripted evals | Current behavior, repair paths, policy outcomes, and retained artifacts |
 | Cell, journal, and backend tests | The specific identity, mutation, and recovery behaviors exercised |
 | Liquid spec manifest | Declared coverage of 90 domains × 10 concerns = 900 slices; not 900 independently proven features |
 | Provider and live scheduler checks | Behavior of the tested environment and scenario; inspect each check's result |
