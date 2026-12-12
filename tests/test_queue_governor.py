@@ -50,3 +50,51 @@ def test_requery_already_admitted_and_spoofed_pending_rejected() -> None:
     spoofed = Proposal("a", priority=-100, enqueued_at=0)
     with pytest.raises(ValueError):
         QueueGovernor(max_admissions=1, window_seconds=60, aging_interval=10).decide(proposal, (spoofed,), now=0)
+
+
+def test_nonfinite_and_bool_inputs_are_refused() -> None:
+    import math
+
+    import pytest
+
+    for kwargs in (
+        dict(max_admissions=True, window_seconds=60, aging_interval=10),
+        dict(max_admissions=1, window_seconds=math.nan, aging_interval=10),
+        dict(max_admissions=1, window_seconds=60, aging_interval=math.inf),
+        dict(max_admissions=1, window_seconds=60, aging_interval=10, window_start=math.nan),
+    ):
+        with pytest.raises(ValueError):
+            QueueGovernor(**kwargs)
+    with pytest.raises(ValueError):
+        Proposal("x", priority=True, enqueued_at=0)
+    with pytest.raises(ValueError):
+        Proposal("x", priority=0, enqueued_at=math.nan)
+    governor = QueueGovernor(max_admissions=1, window_seconds=60, aging_interval=10)
+    proposal = Proposal("x", priority=0, enqueued_at=0)
+    with pytest.raises(ValueError):
+        governor.decide(proposal, (proposal,), now=math.inf)
+
+
+def test_admission_invariants_hold_over_random_sequences() -> None:
+    # Invariants: admissions per window never exceed the cap, re-querying an
+    # admitted proposal never double-counts, window_start never moves back.
+    import random
+
+    rng = random.Random(20261212)
+    for _ in range(200):
+        cap = rng.randint(1, 4)
+        governor = QueueGovernor(max_admissions=cap, window_seconds=60, aging_interval=10)
+        proposals = tuple(
+            Proposal(f"p{i}", priority=rng.randint(0, 20), enqueued_at=rng.uniform(0, 30)) for i in range(8)
+        )
+        last_window = governor.window_start
+        for step in range(40):
+            now = 30 + step * rng.uniform(0, 20)
+            proposal = rng.choice(proposals)
+            if now < proposal.enqueued_at:
+                continue
+            governor, decision = governor.decide(proposal, proposals, now=now)
+            assert decision.admitted_in_window <= cap
+            assert len(governor.admitted) == len(set(governor.admitted))
+            assert governor.window_start >= last_window
+            last_window = governor.window_start

@@ -6,6 +6,7 @@ explicit timestamp, making decisions reproducible in tests and durable stores.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Literal
 
@@ -19,6 +20,14 @@ class Proposal:
     proposal_id: str
     priority: int
     enqueued_at: float
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.proposal_id, str) or not self.proposal_id:
+            raise ValueError("proposal_id must be nonempty")
+        if isinstance(self.priority, bool) or not isinstance(self.priority, int):
+            raise ValueError("priority must be an integer")
+        if not _finite_number(self.enqueued_at):
+            raise ValueError("enqueued_at must be a finite number")
 
 
 @dataclass(frozen=True)
@@ -48,12 +57,16 @@ class QueueGovernor:
     admitted: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if self.max_admissions < 1:
+        # bool is an int subclass and NaN compares false against every bound:
+        # QueueGovernor(True, nan, nan) would otherwise admit without a window.
+        if isinstance(self.max_admissions, bool) or not isinstance(self.max_admissions, int) or self.max_admissions < 1:
             raise ValueError("max_admissions must be at least one")
-        if self.window_seconds <= 0:
+        if not _finite_number(self.window_seconds) or self.window_seconds <= 0:
             raise ValueError("window_seconds must be positive")
-        if self.aging_interval <= 0:
+        if not _finite_number(self.aging_interval) or self.aging_interval <= 0:
             raise ValueError("aging_interval must be positive")
+        if not _finite_number(self.window_start):
+            raise ValueError("window_start must be a finite number")
 
     def decide(
         self, proposal: Proposal, pending: tuple[Proposal, ...], *, now: float
@@ -63,8 +76,8 @@ class QueueGovernor:
         ``pending`` must contain every currently waiting proposal, including
         ``proposal``. The governor itself does not mutate queues or clocks.
         """
-        if not proposal.proposal_id:
-            raise ValueError("proposal_id must be nonempty")
+        if not _finite_number(now):
+            raise ValueError("now must be a finite number")
         if now < proposal.enqueued_at:
             raise ValueError("now cannot precede proposal enqueue time")
         if proposal not in pending:
@@ -105,3 +118,7 @@ class QueueGovernor:
     def _rank(self, proposal: Proposal, now: float) -> tuple[int, float, str]:
         age_steps = int((now - proposal.enqueued_at) // self.aging_interval)
         return (proposal.priority - age_steps, proposal.enqueued_at, proposal.proposal_id)
+
+
+def _finite_number(value: object) -> bool:
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)

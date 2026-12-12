@@ -36,3 +36,10 @@ def test_needs_info_wins_over_wait_label_and_unknown_signals_fail_closed() -> No
     assert classify(title="x", body="y", labels=["blocked"], ambiguity="high").outcome is Outcome.NEEDS_INFO
     assert classify(title="x", body="y", labels=[], ambiguity="moderate").outcome is Outcome.NEEDS_INFO  # type: ignore[arg-type]
     assert classify(title="x", body="y", labels=[], size="xl").outcome is Outcome.NEEDS_INFO  # type: ignore[arg-type]
+
+
+def test_malformed_intake_fails_closed_instead_of_crashing() -> None:
+    assert classify(title=None, body="y", labels=[]).outcome is Outcome.NEEDS_INFO  # type: ignore[arg-type]
+    assert classify(title="x", body="y", labels="blocked").outcome is Outcome.NEEDS_INFO  # type: ignore[arg-type]
+    assert classify(title="x", body="y", labels=[None]).outcome is Outcome.NEEDS_INFO  # type: ignore[list-item]
+    assert classify(title="x", body="y", labels=[42]).reasons == ("unrecognized_signal",)  # type: ignore[list-item]

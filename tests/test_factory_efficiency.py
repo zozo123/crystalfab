@@ -53,3 +53,37 @@ def test_nonfinite_and_malformed_values_contribute_no_value() -> None:
     assert result["inference_spend_total"] == 0.0
     assert result["human_gate_minutes_total"] == 0.0
     assert result["cost_per_merged_pr"] == 0.0
+
+
+def test_string_false_is_not_a_merge_and_malformed_edits_fail_closed() -> None:
+    result = factory_efficiency(
+        [
+            {"merged": "false", "inference_spend": 10, "human_gate_minutes": 60},
+            {"merged": 1, "inference_spend": 10, "human_gate_minutes": 60},
+            {"merged": True, "inference_spend": 10, "human_gate_minutes": 60, "human_code_edits": "false"},
+            {"merged": True, "inference_spend": 10, "human_gate_minutes": 60, "human_code_edits": False},
+        ]
+    )
+    assert result["merged_count"] == 2
+    assert result["percent_shipped_without_human_code_edits"] == 50.0
+
+
+def test_ratios_stay_within_bounds_over_random_records() -> None:
+    import random
+
+    rng = random.Random(20261212)
+    values = [True, False, None, "false", 1, 0, float("nan"), -3, 7.5]
+    for _ in range(200):
+        records = [
+            {
+                "merged": rng.choice(values),
+                "inference_spend": rng.choice(values),
+                "human_gate_minutes": rng.choice(values),
+                "human_code_edits": rng.choice(values),
+            }
+            for _ in range(rng.randint(0, 12))
+        ]
+        result = factory_efficiency(records)
+        assert 0 <= result["merged_count"] <= len(records)
+        percent = result["percent_shipped_without_human_code_edits"]
+        assert percent is None or 0.0 <= percent <= 100.0

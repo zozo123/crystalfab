@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import fcntl
 import json
+import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -101,6 +102,32 @@ class FailureMemory:
             raise FailureMemoryError(f"malformed failure memory: {path}") from exc
         return records
 
+    def recall_all(self) -> tuple[FailureRecord, ...]:
+        """Every retained record, validated, in signature order.
+
+        Advisory recall for operator surfaces: malformed retained state raises
+        ``FailureMemoryError`` rather than being silently skipped, so a corrupt
+        store is reported instead of masquerading as an empty prior.
+        """
+        if not self.root.is_dir():
+            return ()
+        records: list[FailureRecord] = []
+        for path in sorted(self.root.glob("*.json")):
+            token = path.stem
+            if len(token) != 64 or any(char not in "0123456789abcdef" for char in token):
+                raise FailureMemoryError(f"malformed failure memory: {path}")
+            try:
+                document = json.loads(path.read_text(encoding="utf-8"))
+                signature = f"sha256:{token}"
+                if document.get("signature") != signature or document.get("schema_version") != 1:
+                    raise FailureMemoryError("failure memory identity mismatch")
+                records.extend(_record_from_dict(item, signature) for item in document["records"])
+            except FailureMemoryError:
+                raise
+            except (OSError, TypeError, ValueError, KeyError) as exc:
+                raise FailureMemoryError(f"malformed failure memory: {path}") from exc
+        return tuple(records)
+
     def _path(self, signature: str, *, create: bool = True) -> Path:
         token = signature.removeprefix("sha256:")
         if len(token) != 64 or any(char not in "0123456789abcdef" for char in token):
@@ -131,15 +158,24 @@ def _record_from_dict(document: object, expected_signature: str) -> FailureRecor
 
 def _validate_record(record: FailureRecord) -> None:
     canonical_failure_signature(record.failure)
-    if not record.strategies_tried or any(not isinstance(item, str) or not item for item in record.strategies_tried):
+    # A bare string is iterable character-by-character; without the tuple check,
+    # strategies_tried="repair" would be retained as six one-letter strategies.
+    if (
+        not isinstance(record.strategies_tried, tuple)
+        or not record.strategies_tried
+        or any(not isinstance(item, str) or not item for item in record.strategies_tried)
+    ):
         raise FailureMemoryError("strategies_tried must contain nonempty strings")
+    if not isinstance(record.evidence, tuple):
+        raise FailureMemoryError("evidence must contain sha256 digests")
     for item in record.evidence:
         if not isinstance(item, str):
             raise FailureMemoryError("evidence must contain sha256 digests")
         require_sha256(item, field="evidence", error=FailureMemoryError)
     if record.successful_repair_class is not None and not isinstance(record.successful_repair_class, str):
         raise FailureMemoryError("successful_repair_class must be a string or null")
-    if not isinstance(record.cost, (int, float)) or record.cost < 0:
-        raise FailureMemoryError("cost must be nonnegative")
-    if not isinstance(record.latency_seconds, (int, float)) or record.latency_seconds < 0:
-        raise FailureMemoryError("latency_seconds must be nonnegative")
+    # bool is an int subclass and NaN compares false against every bound, so both
+    # would otherwise be retained as cost/latency evidence.
+    for field, value in (("cost", record.cost), ("latency_seconds", record.latency_seconds)):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            raise FailureMemoryError(f"{field} must be a finite nonnegative number")
