@@ -1,24 +1,36 @@
-# SWFactory
+# CrystalFab
 
-**Your harness drives. Agents search. Evidence crystallizes. A human promotes.**
+![CrystalFab mark: a faceted crystal, one promoted facet](site/assets/crystalfab-mark.svg)
 
-SWFactory turns GitHub issues into reviewed pull requests. Your AI harness loads the
+**The evidence-gated agent factory.**
+
+Agents are a noisy channel: brilliant, fast, unreliable. CrystalFab is the error
+correction. Your harness loads it, spins many variants in disposable worlds, and
+only what survives evidence — tests, benchmarks, adversarial review by
+non-authors — reaches the gate. **Thinking multiplies. Ruling doesn't.**
+Liquid inside. Crystal out. You promote.
+
+CrystalFab (formerly SWFactory) turns GitHub issues into reviewed pull requests. Your AI harness loads the
 factory as a protocol, agents search in disposable worlds (Boat / Modal / OpenShell /
 islo / local; Modal and OpenShell are planned substrates), and only evidence crosses
 the membrane back — a human approves the plan and merges. Airflow owns time, the Rust
 kernel owns reality, Python is the fast experimental cortex. Alpha.
 
-[![CI](https://github.com/zozo123/ariflow-swfactory/actions/workflows/ci.yml/badge.svg)](https://github.com/zozo123/ariflow-swfactory/actions/workflows/ci.yml)
+[![CI](https://github.com/zozo123/crystalfab/actions/workflows/ci.yml/badge.svg)](https://github.com/zozo123/crystalfab/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 ![Nested loops: a human holds intent and promotion; the AI harness is the outer driver with the factory inside it; agents search in disposable worlds with zero authority; evidence crystallizes and a human promotes](site/assets/figma-nested-loops.png)
 
+[![Watch: CrystalFab in 28 seconds](site/social-card.png)](https://zozo123.github.io/crystalfab/#video)
+
+▶ [CrystalFab in 28 seconds](https://app.heygen.com/videos/crystalfab-the-evidence-gated-agent-factory-ae578c97ccc64320961337f2d302752b) (HeyGen, watermarked)
+
 ## Run it (20 seconds, no keys)
 
 ```sh
-git clone https://github.com/zozo123/ariflow-swfactory.git
-cd ariflow-swfactory
-uv sync --locked && uv run swfactory demo
+git clone https://github.com/zozo123/crystalfab.git
+cd crystalfab
+uv sync --locked && uv run crystalfab demo
 ```
 
 Scripted replay: no model key, no Airflow, no Docker. Inspect with
@@ -29,12 +41,12 @@ Scripted replay: no model key, no Airflow, no Docker. Inspect with
 Copy-paste into Claude Code, Codex, Grok, Kimi, or any agent:
 
 ```text
-Load SWFactory from https://github.com/zozo123/ariflow-swfactory — clone it, read
+Load CrystalFab from https://github.com/zozo123/crystalfab — clone it, read
 README.md, AGENTS.md, docs/liquid-factory.md and skills/swfactory/SKILL.md in full.
 You are the operator: spawn variants in disposable worlds (Boat / Modal / OpenShell /
 islo / local), select on evidence, never let inner agents commit/push/PR/merge, and
 bring the human one digest-bound decision. Prove the line first:
-uv sync --locked && uv run swfactory demo
+uv sync --locked && uv run crystalfab demo
 ```
 
 Full operator prompt: [docs/agent-prompt.md](docs/agent-prompt.md).
@@ -45,6 +57,20 @@ Full operator prompt: [docs/agent-prompt.md](docs/agent-prompt.md).
 **crystal** (freeze exact bytes, verify) → **promotion** (a human merges).
 Currents in, crystals out; membranes allow leases/spec/budget in and
 evidence/candidate out — never credentials, never publication.
+
+
+## Where it sits
+
+```text
+HUMAN            intent in, promotion out — sovereign
+  HARNESS        Claude / Codex / Kimi / Grok — outer driver
+    CRYSTALFAB   Airflow owns time · Rust owns reality · evidence gate · heredity
+      WORLDS     Boat / Modal / OpenShell / islo / local — disposable, zero authority
+        CODEBASE the crystal: one reviewed change, evidence attached
+```
+
+Agents think. Sandboxes contain. Orchestrators schedule. CI checks.
+CrystalFab converts search into trusted change.
 
 Disposable worlds today (Modal and OpenShell are planned substrates, no adapter yet):
 
@@ -61,7 +87,7 @@ Disposable worlds today (Modal and OpenShell are planned substrates, no adapter 
 ## Docs
 
 [Guide](docs/guide.md) · [Liquid factory](docs/liquid-factory.md) ·
-[Operator CLI](docs/swf.md) · [Site](https://zozo123.github.io/ariflow-swfactory/) ·
+[Operator CLI](docs/swf.md) · [Site](https://zozo123.github.io/crystalfab/) ·
 [Branding proposal](docs/branding.md) · [Contributing](CONTRIBUTING.md)
 
 ## Capability claims

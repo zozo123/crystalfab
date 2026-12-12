@@ -12,7 +12,7 @@ ROOT = Path(__file__).parents[1]
 SITE = ROOT / "site"
 PAGES_WORKFLOW = ROOT / ".github" / "workflows" / "pages.yml"
 # GitHub Pages serves the project site under this path. A root-absolute reference resolves from it.
-SITE_BASE = "/ariflow-swfactory/"
+SITE_BASE = "/crystalfab/"
 
 
 class PageProbe(HTMLParser):
@@ -92,7 +92,7 @@ def test_homepage_accessibility_and_discovery_contract() -> None:
     assert page.meta["viewport"] == "width=device-width, initial-scale=1"
     assert 80 <= len(page.meta["description"]) <= 180
     assert page.meta["og:image"].endswith("/social-card.png")
-    assert page.canonical == "https://zozo123.github.io/ariflow-swfactory/"
+    assert page.canonical == "https://zozo123.github.io/crystalfab/"
     assert 'class="skip-link"' in source
     assert_local_references_exist(page)
 
@@ -137,7 +137,7 @@ def test_custom_not_found_page_is_self_contained() -> None:
 
 
 def test_not_found_page_references_survive_a_nested_missing_path() -> None:
-    """Pages serves 404.html for any missing path, including ``/ariflow-swfactory/a/b``. A relative
+    """Pages serves 404.html for any missing path, including ``/crystalfab/a/b``. A relative
     ``styles.css`` or ``./`` then resolves under ``/a/``, so the page loses its stylesheet and its
     home link. Every local reference must be root-absolute under the project base."""
     _, page = parse_page("404.html")
@@ -192,7 +192,7 @@ SERVED_WITHOUT_A_LINK = frozenset({"index.html", "404.html", ".nojekyll", "robot
 KEPT_WITHOUT_A_LINK: dict[str, str] = {
     "social-card.svg": "the source the published social-card.png is rendered from",
 }
-ADVERTISED_ANCHOR = re.compile(r"zozo123\.github\.io/ariflow-swfactory/#([\w-]+)")
+ADVERTISED_ANCHOR = re.compile(r"zozo123\.github\.io/crystalfab/#([\w-]+)")
 CSS_CLASS = re.compile(r"\.(-?[_a-zA-Z][\w-]*)")
 HTML_CLASS = re.compile(r'class="([^"]*)"')
 COLOUR_LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b")
@@ -321,7 +321,7 @@ def test_every_anchor_the_repository_advertises_exists_on_the_page() -> None:
 
 
 def test_an_advertised_anchor_with_no_section_is_reported() -> None:
-    documents = {"README.md": "see https://zozo123.github.io/ariflow-swfactory/#factory-demo now"}
+    documents = {"README.md": "see https://zozo123.github.io/crystalfab/#factory-demo now"}
 
     assert advertised_anchors(documents) == {"factory-demo"}
 

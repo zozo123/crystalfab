@@ -1,3 +1,5 @@
+> **DECISION 2026-12-12: CrystalFab adopted** (user pick). Protocell proposal below is historical; superseded. Thesis: Thinking multiplies. Ruling doesn't.
+
 # Branding proposal: name, tagline, end product
 
 Status: **proposal for the maintainer, not yet adopted.** The product is still called SWFactory
@@ -79,3 +81,15 @@ meaning without the picture:
 phase transitions show state, and membrane controls show the only crossings. Disposable worlds
 are Boat, islo, and local replay today; Modal and OpenShell are planned substrates with no
 adapter yet, and every diagram label says so by listing them as planned in its caption.
+
+
+## Adopted 2026-12-12: CrystalFab
+
+User pick after rename tournament (Claude Opus / Grok 4.7 / Codex cells):
+**CrystalFab** — the evidence-gated agent factory. "Agents are a noisy channel:
+brilliant, fast, unreliable. CrystalFab is the error correction. Liquid inside.
+Crystal out. You promote." Runners-up: Factorydelta, Liquidgate, Episome,
+GatedFactory. Patchreef vetoed (not self-explanatory); Protocell disqualified
+(protocell.ai collision). Internal package/CLI names `swfactory`/`swf` remain
+compatibility aliases; `crystalfab` is the primary CLI. Figma:
+https://www.figma.com/design/tlkospmWvNbDFnxGtmsbG4

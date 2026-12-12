@@ -1,6 +1,6 @@
 ---
 name: swfactory
-description: Drive SWFactory from an outer AI coding harness through the swf CLI. Use when Codex, Claude Code, Cursor, Grok, OpenCode, or a custom agent should submit, inspect, gate, and verify Airflow-governed work with a stable (harness, factory_id) session without becoming a second scheduler.
+description: Drive CrystalFab from an outer AI coding harness through the swf CLI. Use when Codex, Claude Code, Cursor, Grok, OpenCode, or a custom agent should submit, inspect, gate, and verify Airflow-governed work with a stable (harness, factory_id) session without becoming a second scheduler.
 ---
 
 # Software Factory harness
@@ -11,7 +11,7 @@ disposable execution. The factory owns publication.
 
 ## When to use
 
-- an outer agent should submit GitHub issues into an already configured SWFactory deployment
+- an outer agent should submit GitHub issues into an already configured CrystalFab deployment
 - the user mentions `swf submit`, harness identity, Factory Cells, gates, or delivery verification
 - multiple harness sessions must hammer one repository without inventing locks outside the factory
 - Airflow already launched work and the outer session must only observe or answer authorized gates
@@ -38,7 +38,7 @@ Without a deployed backend, prove the factory line with the keyless replay from 
 
 ```bash
 uv sync --locked
-uv run swfactory demo
+uv run crystalfab demo
 uv run swfactory state list
 ```
 

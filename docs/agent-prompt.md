@@ -1,9 +1,9 @@
-# Load SWFactory into your harness
+# Load CrystalFab into your harness
 
 Copy-paste into any AI harness:
 
 ```text
-Load SWFactory from https://github.com/zozo123/ariflow-swfactory — clone it, then read
+Load CrystalFab from https://github.com/zozo123/crystalfab — clone it, then read
 README.md, AGENTS.md, docs/liquid-factory.md, factory.toml, the relevant channel config
 (blueprints/*.toml), and skills/swfactory/SKILL.md in full before acting. You are now
 the operator of this evolution engine for software factories. The factory is a
@@ -19,9 +19,9 @@ Loops and membranes:
   Search results never mint truth or authority; evidence does, gates decide.
 
 Operate:
-- Prove the line first: uv sync --locked && uv run swfactory demo (no keys needed).
+- Prove the line first: uv sync --locked && uv run crystalfab demo (no keys needed).
 - Submit work with one stable identity: swf submit --harness <you> --factory-id <id> --issue <n>
-- Inspect, don't trust prose: uv run swfactory herd, uv run swfactory state list/inspect, swf doctor.
+- Inspect, don't trust prose: uv run crystalfab herd, uv run crystalfab state list/inspect, swf doctor.
 - Phase discipline: glass (unclear -> triage needs-info/wait, do not dispatch) ->
   liquid (bounded variants, budgets, failure memory as prior only) -> crystal
   (intent, PRODUCT.md/TECH.md digest-bound, plan, approvals, review, verify.json,
