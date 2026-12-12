@@ -2869,7 +2869,10 @@ def deliver(ctx: Ctx) -> StageResult:
     # Record-only: the verdict travels with the chain and the metrics, and publication proceeds
     # whatever it says. Letting `deviant` block is a separate authority decision.
     audit = adherence.audit(ctx, stages=stages, approvals=approvals)
+    verification = adherence.verify_against_spec(ctx, base=base)
     ctx.write_artifact(f"{ctx.art}/{adherence.ARTIFACT}", adherence.render(audit))
+    ctx.write_artifact(f"{ctx.art}/{adherence.VERIFY_ARTIFACT}", adherence.render(verification))
+    blockers += len(verification["blockers"])
     metrics_mod.write_run_metrics(
         ctx,
         stages,

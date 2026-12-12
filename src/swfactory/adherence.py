@@ -61,6 +61,7 @@ if TYPE_CHECKING:
 
 SCHEMA_VERSION = 1
 ARTIFACT = "adherence.json"
+VERIFY_ARTIFACT = "verify.json"
 Verdict = Literal["adherent", "deviant", "unverifiable"]
 Status = Literal["pass", "fail", "unknown", "n/a"]
 CHECKS = ("participation", "delegation", "role_boundary", "tool_boundary", "budget", "information_flow")
@@ -666,6 +667,67 @@ def audit(
             "required": line.required,
             "notes": notes,
         },
+    }
+
+
+def verify_against_spec(ctx: Ctx, *, base: str | None = None) -> dict[str, Any]:
+    """Fail-closed verification of spec criteria against planned test evidence and diff."""
+    from swfactory import stages as stages_mod
+
+    blockers: list[str] = []
+    criteria: list[dict[str, Any]] = []
+    try:
+        spec = ctx.read_artifact(f"{ctx.art}/spec.md")
+        plan = json.loads(ctx.read_artifact(f"{ctx.art}/plan.json"))
+        trace = json.loads(ctx.read_artifact(f"{ctx.art}/{stages_mod.TRACE}"))
+        if not isinstance(plan, dict) or not isinstance(trace, dict):
+            raise ValueError("plan or trace is not an object")
+        rows = trace.get("requirements")
+        ids = list(stages_mod.spec_requirements(spec))
+        if not ids or not isinstance(rows, list):
+            raise ValueError("spec criteria or trace rows are missing")
+        by_id = {row.get("requirement"): row for row in rows if isinstance(row, dict)}
+        for criterion in ids:
+            row = by_id.get(criterion)
+            tests = row.get("planned_tests") if row else None
+            status = row.get("status") if row else None
+            if not isinstance(tests, list) or not tests:
+                evidence = "no planned acceptance test" if row else "missing trace row"
+                criteria.append({"criterion": criterion, "status": "block", "evidence": [evidence]})
+                blockers.append(f"{criterion}: {evidence}")
+            elif status != "passed":
+                criteria.append({"criterion": criterion, "status": "block", "evidence": [f"trace status: {status}"]})
+                blockers.append(f"{criterion}: acceptance evidence is {status}")
+            else:
+                criteria.append(
+                    {
+                        "criterion": criterion,
+                        "status": "pass",
+                        "evidence": [f"{test.get('test')}: passed" for test in tests if isinstance(test, dict)],
+                    }
+                )
+    except (FileNotFoundError, ValueError, TypeError, json.JSONDecodeError) as error:
+        blockers.append(f"required verification evidence is missing or invalid: {error}")
+    if base is None:
+        try:
+            base = ctx.state.read_control("base").strip()
+        except FileNotFoundError:
+            base = None
+    if not base:
+        blockers.append("delivered diff base is missing")
+    else:
+        try:
+            if not stages_mod._sh(
+                ctx, f"git diff --name-only --relative {shlex.quote(base)}..HEAD -- . {stages_mod._exclude(ctx)}"
+            ).strip():
+                blockers.append("delivered diff is empty")
+        except Exception as error:  # noqa: BLE001
+            blockers.append(f"delivered diff cannot be read: {error}")
+    return {
+        "schema_version": 1,
+        "verdict": "pass" if not blockers else "block",
+        "blockers": blockers,
+        "criteria": criteria,
     }
 
 
