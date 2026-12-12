@@ -1,0 +1,128 @@
+"""Durable, advisory-only memories of repairs for recurring failures.
+
+This store retains observations that may inform later search.  It deliberately
+contains no gate, capability, mutation, or promotion state: callers must still
+obtain all evidence and authority through the ordinary lifecycle.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+from swfactory.canonical import atomic_json, json_digest, restrict_dir
+
+
+class FailureMemoryError(RuntimeError):
+    """A failure-memory record is malformed or cannot be safely retained."""
+
+
+@dataclass(frozen=True)
+class FailureRecord:
+    """A retained repair observation, indexed only by its canonical signature."""
+
+    failure: dict[str, Any]
+    strategies_tried: tuple[str, ...]
+    evidence: tuple[str, ...]
+    successful_repair_class: str | None
+    cost: float
+    latency_seconds: float
+    schema_version: int = 1
+
+    @property
+    def signature(self) -> str:
+        return canonical_failure_signature(self.failure)
+
+    def to_dict(self) -> dict[str, Any]:
+        document = asdict(self)
+        document["signature"] = self.signature
+        return document
+
+
+def canonical_failure_signature(failure: dict[str, Any]) -> str:
+    """Return a stable SHA-256 signature for JSON-compatible failure facts."""
+    if not isinstance(failure, dict) or not failure:
+        raise FailureMemoryError("failure must be a nonempty object")
+    try:
+        return json_digest(failure)
+    except (TypeError, ValueError) as exc:
+        raise FailureMemoryError("failure must be JSON-compatible") from exc
+
+
+class FailureMemory:
+    """Filesystem-backed map from failure signature to advisory repair records."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root.resolve()
+
+    def record(self, record: FailureRecord) -> FailureRecord:
+        _validate_record(record)
+        path = self._path(record.signature)
+        records = list(self.lookup(record.failure))
+        if record not in records:
+            records.append(record)
+        atomic_json(
+            path,
+            {"schema_version": 1, "signature": record.signature, "records": [item.to_dict() for item in records]},
+        )
+        restrict_dir(self.root)
+        return record
+
+    def lookup(self, failure: dict[str, Any]) -> tuple[FailureRecord, ...]:
+        signature = canonical_failure_signature(failure)
+        path = self._path(signature, create=False)
+        if not path.exists():
+            return ()
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+            if document.get("signature") != signature or document.get("schema_version") != 1:
+                raise FailureMemoryError("failure memory identity mismatch")
+            records = tuple(_record_from_dict(item) for item in document["records"])
+        except (OSError, TypeError, ValueError, KeyError) as exc:
+            raise FailureMemoryError(f"malformed failure memory: {path}") from exc
+        if any(item.signature != signature for item in records):
+            raise FailureMemoryError("failure memory record signature mismatch")
+        return records
+
+    def _path(self, signature: str, *, create: bool = True) -> Path:
+        token = signature.removeprefix("sha256:")
+        if len(token) != 64 or any(char not in "0123456789abcdef" for char in token):
+            raise FailureMemoryError("invalid failure signature")
+        if create:
+            self.root.mkdir(parents=True, exist_ok=True)
+            restrict_dir(self.root)
+        return self.root / f"{token}.json"
+
+
+def _record_from_dict(document: object) -> FailureRecord:
+    if not isinstance(document, dict):
+        raise FailureMemoryError("failure memory record must be an object")
+    record = FailureRecord(
+        failure=document["failure"],
+        strategies_tried=tuple(document["strategies_tried"]),
+        evidence=tuple(document["evidence"]),
+        successful_repair_class=document["successful_repair_class"],
+        cost=document["cost"],
+        latency_seconds=document["latency_seconds"],
+        schema_version=document.get("schema_version", 1),
+    )
+    _validate_record(record)
+    if document.get("signature") != record.signature:
+        raise FailureMemoryError("failure memory record signature mismatch")
+    return record
+
+
+def _validate_record(record: FailureRecord) -> None:
+    canonical_failure_signature(record.failure)
+    if not record.strategies_tried or any(not isinstance(item, str) or not item for item in record.strategies_tried):
+        raise FailureMemoryError("strategies_tried must contain nonempty strings")
+    if any(not isinstance(item, str) or not item.startswith("sha256:") for item in record.evidence):
+        raise FailureMemoryError("evidence must contain sha256 digests")
+    if record.successful_repair_class is not None and not isinstance(record.successful_repair_class, str):
+        raise FailureMemoryError("successful_repair_class must be a string or null")
+    if not isinstance(record.cost, (int, float)) or record.cost < 0:
+        raise FailureMemoryError("cost must be nonnegative")
+    if not isinstance(record.latency_seconds, (int, float)) or record.latency_seconds < 0:
+        raise FailureMemoryError("latency_seconds must be nonnegative")
