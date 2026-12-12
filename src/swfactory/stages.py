@@ -1621,13 +1621,12 @@ def spec(ctx: Ctx) -> StageResult:
 def plan(ctx: Ctx) -> StageResult:
     """Agent (read-only) produces a typed Plan -> plan.json + rendered plan.md."""
     json_path, md_path = f"{ctx.art}/plan.json", f"{ctx.art}/plan.md"
+    spec_text = _validated_spec(ctx).product if ctx.blueprint is None or "spec" in ctx.blueprint.order else "(none)"
     prompt = render_prompt(
         "plan",
         issue_id=ctx.issue.id,
         intent=ctx.read_artifact(f"{ctx.art}/intent.md"),
-        spec=(
-            _validated_spec(ctx).product if ctx.blueprint is None or "spec" in ctx.blueprint.order else "(none)"
-        ),
+        spec=spec_text,
         protected=_protected(ctx, "plan"),
         dialect=target_dialect(ctx),
     )
@@ -1648,7 +1647,7 @@ def plan(ctx: Ctx) -> StageResult:
     # Advisory and refusing nothing: the approver sees which requirement no planned test proves
     # before any code is written. The table is kept whole and the artifact head shortened, so a
     # long plan cannot push the coverage out of the bounded preview.
-    rows = requirement_trace(_validated_spec(ctx).product, p.model_dump(), None)
+    rows = requirement_trace(spec_text, p.model_dump(), None) if spec_text != "(none)" else []
     coverage = coverage_table(rows)[: PREVIEW_CHARS // 2]
     trace = trace_numbers(rows)
     return StageResult(
@@ -2302,9 +2301,7 @@ def review(ctx: Ctx) -> StageResult:
     path = f"{ctx.art}/review.json"
     _assert_workspace_head(ctx, "review")
     base = ctx.state.read_control("base").strip()
-    spec_text = (
-        _validated_spec(ctx).product if ctx.blueprint is None or "spec" in ctx.blueprint.order else "(none)"
-    )
+    spec_text = _validated_spec(ctx).product if ctx.blueprint is None or "spec" in ctx.blueprint.order else "(none)"
     plan_text = ctx.read_artifact(f"{ctx.art}/plan.md")
     plan_data = _read_json(ctx, f"{ctx.art}/plan.json", None)
     trace_path = f"{ctx.art}/{TRACE}"
