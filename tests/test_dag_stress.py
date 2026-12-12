@@ -47,7 +47,16 @@ ISSUE_IDS = {"demo/issue.md": "DEMO-1", "demo/issue2.md": "DEMO-2"}
 CONF: dict[str, Any] = {"issues": ISSUES}
 MARK_SUCCESS = r"job\.approve_.*"
 MATERIALISED_TARGET = "demo/target-b"  # blueprints/stress.toml's second [[targets]].dir
-CHAIN = ("intent.md", "spec.md", "plan.md", "plan.json", "review.json", "metrics.json")
+CHAIN = (
+    "intent.md",
+    "PRODUCT.md",
+    "TECH.md",
+    "spec-artifacts.json",
+    "plan.md",
+    "plan.json",
+    "review.json",
+    "metrics.json",
+)
 
 # Own interpreter, own AIRFLOW_HOME: run the DAG, then dump the run, the fan_out XCom and the
 # shape of every task in one JSON line. Reading the shape here (rather than building a second

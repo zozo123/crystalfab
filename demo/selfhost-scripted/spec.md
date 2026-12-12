@@ -1,3 +1,4 @@
+# PRODUCT.md
 # Spec — SELFHOST-1: hermetic coverage for the blueprint files
 
 ## Requirements
@@ -11,12 +12,15 @@
 5. Every blueprint's `[sandbox] ttl_s` is strictly greater than its longest gate timeout in
    seconds, so a work cell cannot expire while a human gate is still open.
 
+## Open questions
+None.
+
+# TECH.md
+# Spec — SELFHOST-1: hermetic coverage for the blueprint files
+
 ## API
 No production API change. Tests only.
 
 ## Concerns
 The module must stay hermetic: it reads files from the repo and calls the existing pydantic
 loader, with no network, no subprocess and no Airflow import.
-
-## Open questions
-None.

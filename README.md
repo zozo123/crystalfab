@@ -79,7 +79,7 @@ Evidence is committed under `docs/factory/<issue>/`, relative to the product tar
 
 | Artifact | Purpose |
 | --- | --- |
-| `intent.md`, `spec.md` | Original work order, requirements, and open questions |
+| `intent.md`, `PRODUCT.md`, `TECH.md`, `spec-artifacts.json` | Original work order plus digest-bound product and technical specifications |
 | `plan.md`, `plan.json` | Planned files, steps, tests, risks, and optional work graph |
 | `approvals.json` | Gate decision, actor, time, and approved artifact digest |
 | `review.json` | Review verdict, findings, and remaining blockers |

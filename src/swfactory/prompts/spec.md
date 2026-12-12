@@ -7,15 +7,14 @@ repository (CLAUDE.md, source, tests) but do not create or edit files.
 {intent}
 
 ## Deliverable
-Return the full content of `spec.md` (markdown only, no preamble) with exactly these sections:
+Return exactly two Markdown documents, in this order, with no preamble:
 
-1. **Requirements** — numbered `R1`, `R2`, …; each one testable in a single assertion and
-   traceable to the intent. Include error cases, edge conditions and backwards compatibility.
-2. **API** — exported names, signatures, types, return values, raised errors.
-3. **Concerns** — correctness, security, performance and maintainability risks, each with its
-   mitigation.
-4. **Open questions** — anything ambiguous in the intent, with the assumption you are making.
+# PRODUCT.md
+Describe user-visible behavior, constraints, and numbered, testable acceptance criteria. Record
+open product questions and assumptions.
 
-Rules: no scope beyond the intent; no code; stay under one page; never guess what the
-repository does — read it.
-Output ONLY the document, starting with the `# spec.md` heading — no preamble, no closing remarks.
+# TECH.md
+Describe architecture, code shape/API, implementation risks, and mitigations. Do not add product
+scope beyond PRODUCT.md.
+
+Both documents must be non-empty. Output only those two documents.

@@ -64,7 +64,9 @@ def test_artifact_chain_exists(run) -> None:
     art = tmp / "work" / ART
     for name in (
         "intent.md",
-        "spec.md",
+        "PRODUCT.md",
+        "TECH.md",
+        "spec-artifacts.json",
         "plan.md",
         "plan.json",
         "review.json",

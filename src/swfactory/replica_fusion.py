@@ -266,7 +266,7 @@ class FusionExperiment:
             prompt = stages.render_prompt(
                 "fusion",
                 role=role,
-                spec=stages._read_or(self.ctx, f"{self.ctx.art}/spec.md"),
+                spec=stages._read_or(self.ctx, f"{self.ctx.art}/PRODUCT.md"),
                 plan=self.ctx.read_artifact(f"{self.ctx.art}/plan.md"),
                 failures=failures,
                 evidence=evidence,
