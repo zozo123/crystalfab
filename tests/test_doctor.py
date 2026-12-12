@@ -123,6 +123,7 @@ def test_all_green_exit_zero() -> None:
         "gh repo",
         "blueprint",
         "factory.toml",
+        "dark-worker boundary",
         "managed workers",
     ]
     # Exact argv the doctor issues (flags verified against islo 0.48.1 / gh 2.83).
@@ -148,7 +149,7 @@ def test_table_and_json_shapes() -> None:
     checks = run_doctor(cfg(), green(), which=which_all, root=ROOT, env=MANAGED_ENV)
     text = table(checks)
     assert text.startswith("ok   islo cli")
-    assert text.rstrip().endswith("11 checks, 0 failed")
+    assert text.rstrip().endswith("12 checks, 0 failed")
     data = json.loads(doctor.to_json(checks))
     assert data[0] == {
         "name": "islo cli",
@@ -624,7 +625,7 @@ def test_cli_doctor_exit_codes(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv(name, value)
     res = runner.invoke(app, ["doctor"])
     assert res.exit_code == 0, res.output
-    assert "11 checks, 0 failed" in res.output
+    assert "12 checks, 0 failed" in res.output
     assert "sandbox=islo" in res.output
 
     res = runner.invoke(app, ["doctor", "--json"])
