@@ -98,9 +98,11 @@ def test_homepage_accessibility_and_discovery_contract() -> None:
 
 
 def test_homepage_loads_no_script() -> None:
+    """No executable script; the one allowed script element is inert JSON-LD structured data."""
     source, _ = parse_page("index.html")
 
-    assert "<script" not in source
+    assert source.count("<script") == 1
+    assert '<script type="application/ld+json">' in source
 
 
 def test_sandbox_table_is_complete_and_honest() -> None:
