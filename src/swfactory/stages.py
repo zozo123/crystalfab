@@ -44,7 +44,7 @@ import typer
 import yaml
 from pydantic import BaseModel, ValidationError
 
-from swfactory import accepted_inputs
+from swfactory import accepted_inputs, spec_artifacts
 from swfactory import metrics as metrics_mod
 from swfactory.agent import POLICIES, Agent, Invocation, Policy, call_max_turns, render_prompt
 from swfactory.approval_policy import GateMode, check_recorded, replay_approval
@@ -1568,16 +1568,53 @@ def _document_only(text: str) -> str:
     return text.rstrip()
 
 
+def _split_spec(text: str) -> tuple[str, str]:
+    """Split the agent's two documents without accepting prose as evidence."""
+    parts = re.findall(r"(?ms)^# (PRODUCT\.md|TECH\.md)\s*$\n(.*?)(?=^# (?:PRODUCT\.md|TECH\.md)\s*$|\Z)", text)
+    documents = {name: f"# {name}\n{body}".rstrip() + "\n" for name, body in parts}
+    if set(documents) != {spec_artifacts.PRODUCT, spec_artifacts.TECH}:
+        raise StageError("agent", "spec must return exactly PRODUCT.md and TECH.md")
+    return documents[spec_artifacts.PRODUCT], documents[spec_artifacts.TECH]
+
+
+def _validated_spec(ctx: Ctx) -> spec_artifacts.SpecArtifacts:
+    def artifact(name: str) -> str | None:
+        try:
+            return ctx.read_artifact(f"{ctx.art}/{name}")
+        except FileNotFoundError:
+            return None
+
+    try:
+        return spec_artifacts.validate(
+            artifact(spec_artifacts.PRODUCT),
+            artifact(spec_artifacts.TECH),
+            artifact(spec_artifacts.BINDING),
+        )
+    except spec_artifacts.SpecArtifactError as exc:
+        raise StageError("policy", f"invalid split spec evidence: {exc}") from exc
+
+
 @_resumable
 def spec(ctx: Ctx) -> StageResult:
-    """Agent (read-only) turns intent.md into spec.md."""
-    path = f"{ctx.art}/spec.md"
+    """Agent (read-only) turns intent.md into bound PRODUCT.md and TECH.md evidence."""
     prompt = render_prompt("spec", issue_id=ctx.issue.id, intent=ctx.read_artifact(f"{ctx.art}/intent.md"))
     res = _agent(ctx, "spec", 1, prompt, None)
     if not res.text.strip():
         raise StageError("agent", "spec returned empty text")
-    ctx.write_artifact(path, _document_only(res.text) + "\n")
-    return StageResult(stage="spec", artifacts=[path])
+    product, tech = _split_spec(_document_only(res.text))
+    try:
+        artifacts = spec_artifacts.SpecArtifacts.create(product, tech)
+    except spec_artifacts.SpecArtifactError as exc:
+        raise StageError("agent", f"invalid split spec: {exc}") from exc
+    paths = [
+        f"{ctx.art}/{spec_artifacts.PRODUCT}",
+        f"{ctx.art}/{spec_artifacts.TECH}",
+        f"{ctx.art}/{spec_artifacts.BINDING}",
+    ]
+    ctx.write_artifact(paths[0], artifacts.product)
+    ctx.write_artifact(paths[1], artifacts.tech)
+    ctx.write_artifact(paths[2], artifacts.binding())
+    return StageResult(stage="spec", artifacts=paths)
 
 
 @_resumable
@@ -1588,7 +1625,9 @@ def plan(ctx: Ctx) -> StageResult:
         "plan",
         issue_id=ctx.issue.id,
         intent=ctx.read_artifact(f"{ctx.art}/intent.md"),
-        spec=_read_or(ctx, f"{ctx.art}/spec.md"),  # "(none)" when the line has no spec stage
+        spec=(
+            _validated_spec(ctx).product if ctx.blueprint is None or "spec" in ctx.blueprint.stages.order else "(none)"
+        ),
         protected=_protected(ctx, "plan"),
         dialect=target_dialect(ctx),
     )
@@ -1609,7 +1648,7 @@ def plan(ctx: Ctx) -> StageResult:
     # Advisory and refusing nothing: the approver sees which requirement no planned test proves
     # before any code is written. The table is kept whole and the artifact head shortened, so a
     # long plan cannot push the coverage out of the bounded preview.
-    rows = requirement_trace(_read_or(ctx, f"{ctx.art}/spec.md"), p.model_dump(), None)
+    rows = requirement_trace(_validated_spec(ctx).product, p.model_dump(), None)
     coverage = coverage_table(rows)[: PREVIEW_CHARS // 2]
     trace = trace_numbers(rows)
     return StageResult(
@@ -2263,7 +2302,9 @@ def review(ctx: Ctx) -> StageResult:
     path = f"{ctx.art}/review.json"
     _assert_workspace_head(ctx, "review")
     base = ctx.state.read_control("base").strip()
-    spec_text = _read_or(ctx, f"{ctx.art}/spec.md")  # "(none)" when the line has no spec stage
+    spec_text = (
+        _validated_spec(ctx).product if ctx.blueprint is None or "spec" in ctx.blueprint.stages.order else "(none)"
+    )
     plan_text = ctx.read_artifact(f"{ctx.art}/plan.md")
     plan_data = _read_json(ctx, f"{ctx.art}/plan.json", None)
     trace_path = f"{ctx.art}/{TRACE}"
@@ -2536,7 +2577,8 @@ def pr_body(
         f"- accepted inputs `{pinned.digest if pinned else 'unpinned'}` "
         f"(policy `{pinned.policy_sha256[:12] if pinned else '-'}`) — every approval above was "
         "given for these\n"
-        f"- artifact chain: `{ctx.art}/` (intent, spec, plan, review, approvals, metrics, agent/)\n"
+        f"- artifact chain: `{ctx.art}/` (intent, PRODUCT, TECH, split-spec binding, plan, review, "
+        "approvals, metrics, agent/)\n"
         f"- commits authored by `{BOT_NAME}` with Factory-Run / Factory-Stage / Agent trailers"
         + (f"\n- adherence audit: `{adherence}` (`{ctx.art}/adherence.json`, record-only)" if adherence else "")
     )
@@ -2921,7 +2963,17 @@ def deliver(ctx: Ctx) -> StageResult:
             "approvals": [approval.model_dump(mode="json") for approval in approvals],
             "artifact_digests": {
                 name: _artifact_sha256(ctx, f"{ctx.art}/{name}")
-                for name in ("intent.md", "plan.md", "plan.json", "review.json", "metrics.json", "approvals.json")
+                for name in (
+                    "intent.md",
+                    "PRODUCT.md",
+                    "TECH.md",
+                    "spec-artifacts.json",
+                    "plan.md",
+                    "plan.json",
+                    "review.json",
+                    "metrics.json",
+                    "approvals.json",
+                )
             },
         }
     url = ctx.scm.publish(
