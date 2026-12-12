@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import statistics
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -19,6 +20,87 @@ if TYPE_CHECKING:
     from swfactory.stages import Ctx
 
 SEVERITIES: tuple[str, ...] = ("blocker", "major", "minor", "nit")
+
+
+@dataclass(frozen=True)
+class OutcomeObservation:
+    """A host-supplied, post-merge observation for one delivered pull request.
+
+    This module deliberately receives observations rather than querying GitHub. Collection,
+    persistence, and consumption by run metrics are not wired yet; this slice only validates
+    and aggregates caller-supplied observations, fail-closed on malformed evidence.
+    """
+
+    pr_number: int
+    merged: bool
+    reverted: bool
+    ci_after_merge: str
+    human_follow_up: str
+
+
+_CI_AFTER_MERGE = frozenset({"passed", "failed", "unknown"})
+_HUMAN_FOLLOW_UP = frozenset({"none", "opened", "required"})
+
+
+def record_outcomes(observations: Sequence[OutcomeObservation]) -> list[dict[str, object]]:
+    """Validate and normalize one immutable outcome-evidence record per delivered PR."""
+    records: list[dict[str, object]] = []
+    seen: set[int] = set()
+    for observation in observations:
+        if observation.pr_number <= 0:
+            raise ValueError("pr_number must be positive")
+        if observation.pr_number in seen:
+            raise ValueError(f"duplicate outcome observation for PR {observation.pr_number}")
+        if observation.reverted and not observation.merged:
+            raise ValueError("a reverted PR must first have merged")
+        if observation.ci_after_merge not in _CI_AFTER_MERGE:
+            raise ValueError(f"unknown ci_after_merge outcome: {observation.ci_after_merge}")
+        if observation.human_follow_up not in _HUMAN_FOLLOW_UP:
+            raise ValueError(f"unknown human_follow_up outcome: {observation.human_follow_up}")
+        seen.add(observation.pr_number)
+        records.append(
+            {
+                "pr_number": observation.pr_number,
+                "merged": observation.merged,
+                "reverted": observation.reverted,
+                "ci_after_merge": observation.ci_after_merge,
+                "human_follow_up": observation.human_follow_up,
+            }
+        )
+    return records
+
+
+def _observation_from_record(record: dict[str, object]) -> OutcomeObservation:
+    pr_number = record.get("pr_number")
+    merged = record.get("merged")
+    reverted = record.get("reverted")
+    ci_after_merge = record.get("ci_after_merge")
+    human_follow_up = record.get("human_follow_up")
+    if isinstance(pr_number, bool) or not isinstance(pr_number, int):
+        raise ValueError("pr_number must be an integer")
+    if not isinstance(merged, bool) or not isinstance(reverted, bool):
+        raise ValueError("merged and reverted must be booleans")
+    if not isinstance(ci_after_merge, str) or not isinstance(human_follow_up, str):
+        raise ValueError("ci_after_merge and human_follow_up must be strings")
+    return OutcomeObservation(pr_number, merged, reverted, ci_after_merge, human_follow_up)
+
+
+def outcome_metrics(records: Sequence[dict[str, object]]) -> dict[str, object]:
+    """Aggregate validated post-merge evidence into factory-level outcome metrics."""
+    normalized = record_outcomes([_observation_from_record(record) for record in records])
+    ci = {status: sum(row["ci_after_merge"] == status for row in normalized) for status in sorted(_CI_AFTER_MERGE)}
+    follow_up = {
+        status: sum(row["human_follow_up"] == status for row in normalized) for status in sorted(_HUMAN_FOLLOW_UP)
+    }
+    return {
+        "delivered_prs": len(normalized),
+        "merged_prs": sum(bool(row["merged"]) for row in normalized),
+        "reverted_prs": sum(bool(row["reverted"]) for row in normalized),
+        "ci_after_merge": ci,
+        "human_follow_up": follow_up,
+    }
+
+
 _MAX_RUNS = 10_000  # bound for load_all
 # Keys a run may carry its end time under (writers of metrics.json have differed).
 _FINISHED_KEYS = ("finished", "finished_at", "end", "ended_at")

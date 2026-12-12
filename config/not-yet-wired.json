@@ -3,6 +3,7 @@
   "measures": "import-reachability",
   "does_not_measure": "execution-reachability. A module counted here is one an import path reaches from an entrypoint. It is NOT proof that anything runs: a module imported inside a CLI command counts as wired even when the code it exposes is never entered. An empty map means no module is unimportable -- it does not mean every subsystem executes.",
   "modules": {
+    "factory_efficiency": "Pure factory-efficiency aggregation over plain records. Not yet wired: metrics/report surface must supply merged-PR, inference-spend and human-gate-minute records from durable evidence before any number is published.",
     "queue_governor": "Pure bounded-enrollment governor for human gates (future-factory P1). Not yet wired: admission point in intake/backend and window/priority policy are human-maintenance decisions; governor alone grants no authority.",
     "triage": "Pure Warp-style intake classifier (ready-to-implement/ready-to-spec/needs-info/wait). Not yet wired: intake adoption point and label taxonomy mapping need a separately reviewed human-maintenance change; classifier must not mutate labels or authority."
   }

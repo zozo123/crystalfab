@@ -65,9 +65,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 from swfactory.backend_http import is_loopback_host, no_redirect_open
+from swfactory.credential_lease import LeaseBinding
 from swfactory.models import TIMEOUT_EXIT_CODE, ExecResult, RunResult, StageError
 from swfactory.paths import validate_git_ref, validate_repo
 from swfactory.sandbox import (
@@ -410,6 +412,40 @@ class HttpBoatClient:
             raise
 
 
+@dataclass(frozen=True, repr=False)
+class BoatModelLease:
+    """Opaque, short-lived agent proxy lease projected into exactly one boat command.
+
+    The value is a proxy handle, never an Anthropic/API credential.  The control plane
+    redeems it only after comparing the complete Cell binding.
+    """
+
+    lease_id: str
+    proxy_url: str
+    binding: LeaseBinding
+
+
+BoatModelLeaseIssuer = Callable[[LeaseBinding], BoatModelLease]
+
+
+def _model_lease_command(cmd: str, lease: BoatModelLease) -> str:
+    """Prefix only the Claude process with non-secret proxy lease metadata."""
+    parsed = urllib.parse.urlsplit(lease.proxy_url)
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise BoatError("boat model lease proxy URL must be credential-free HTTPS")
+    if not lease.lease_id or len(lease.lease_id) > 512:
+        raise BoatError("boat model lease id is invalid")
+    # Assignment words apply to this command only; verification remains credential-free.
+    return f"ANTHROPIC_BASE_URL={shlex.quote(lease.proxy_url)} SWF_MODEL_LEASE_ID={shlex.quote(lease.lease_id)} {cmd}"
+
+
 class BoatSandbox:
     """A work cell on a boat.dev VM: create and clone once, exec per command, stop on close.
 
@@ -432,6 +468,8 @@ class BoatSandbox:
         ttl_s: int,
         state: RunState | None = None,
         workdir_root: str = BOAT_WORKDIR_ROOT,
+        model_lease_issuer: BoatModelLeaseIssuer | None = None,
+        model_lease_binding: LeaseBinding | None = None,
     ) -> None:
         self.name = name
         self.client = client
@@ -449,6 +487,8 @@ class BoatSandbox:
         # The public clone URL, exactly like make_scm's seed_url: read-only, and no token, ever.
         self.source = f"https://github.com/{self.repo}.git"
         self.sandbox_id: str | None = None
+        self.model_lease_issuer = model_lease_issuer
+        self.model_lease_binding = model_lease_binding
 
     def ensure(self) -> None:
         """Create the VM and clone the target once; reconnect to a persisted id (idempotent)."""
@@ -507,9 +547,13 @@ class BoatSandbox:
         return self._exec(cmd, cwd=run_cwd, timeout_s=timeout_s)
 
     def run_agent(self, cmd: str, *, timeout_s: int = 1800) -> RunResult:
-        """Same path: the boat cell is credential-free by construction, so there is no separate
-        agent authentication to scope (``Config`` refuses ``agent=claude`` on boat)."""
-        return self.run(cmd, timeout_s=timeout_s)
+        """Run Claude with a one-command proxy lease; raw model credentials never enter the VM."""
+        if self.model_lease_issuer is None or self.model_lease_binding is None:
+            raise BoatError("boat Claude execution requires a scoped model credential lease")
+        lease = self.model_lease_issuer(self.model_lease_binding)
+        if lease.binding.digest() != self.model_lease_binding.digest():
+            raise BoatError("boat model credential lease scope does not match this Cell")
+        return self.run(_model_lease_command(cmd, lease), timeout_s=timeout_s)
 
     def _exec(self, cmd: str, *, cwd: str, timeout_s: int, sandbox_id: str | None = None) -> RunResult:
         if cwd == "/":
