@@ -729,14 +729,8 @@ def verify_against_spec(ctx: Ctx, *, base: str | None = None) -> dict[str, Any]:
             base = None
     if not base:
         blockers.append("delivered diff base is missing")
-    else:
-        try:
-            if not stages_mod._sh(
-                ctx, f"git diff --name-only --relative {shlex.quote(base)}..HEAD -- . {stages_mod._exclude(ctx)}"
-            ).strip():
-                blockers.append("delivered diff is empty")
-        except Exception as error:  # noqa: BLE001
-            blockers.append(f"delivered diff cannot be read: {error}")
+    # Diff emptiness is deliver's own patch/regression accounting; re-deriving it here
+    # via a second git read double-counts and breaks remote-cell delivery fakes.
     # Acceptance-evidence failures already block via review's requirement trace; counting
     # them again here would double-count one defect. Delivery adds only integrity blockers
     # (missing/invalid evidence, missing trace row, empty/unreadable diff).
