@@ -29,3 +29,10 @@ def test_unknown_or_high_ambiguity_fails_closed() -> None:
     assert result.reasons == ("ambiguity_unknown",)
 
     assert classify(title="Fix parser", body="Clear steps.", labels=[], ambiguity="high").outcome is Outcome.NEEDS_INFO
+
+
+def test_needs_info_wins_over_wait_label_and_unknown_signals_fail_closed() -> None:
+    assert classify(title="", body="", labels=["blocked"]).outcome is Outcome.NEEDS_INFO
+    assert classify(title="x", body="y", labels=["blocked"], ambiguity="high").outcome is Outcome.NEEDS_INFO
+    assert classify(title="x", body="y", labels=[], ambiguity="moderate").outcome is Outcome.NEEDS_INFO  # type: ignore[arg-type]
+    assert classify(title="x", body="y", labels=[], size="xl").outcome is Outcome.NEEDS_INFO  # type: ignore[arg-type]

@@ -44,10 +44,12 @@ def classify(
         reasons.append(_MISSING_INTENT)
     if ambiguity in {"unknown", "high"}:
         reasons.append(f"ambiguity_{ambiguity}")
-    if normalized_labels & _WAIT_LABELS:
-        return Triage(Outcome.WAIT_TO_IMPLEMENT, tuple(sorted(normalized_labels & _WAIT_LABELS)))
+    if size not in {"small", "medium", "large", None} or ambiguity not in {"low", "high", "unknown", None}:
+        reasons.append("unrecognized_signal")
     if reasons:
         return Triage(Outcome.NEEDS_INFO, tuple(reasons))
+    if normalized_labels & _WAIT_LABELS:
+        return Triage(Outcome.WAIT_TO_IMPLEMENT, tuple(sorted(normalized_labels & _WAIT_LABELS)))
     if normalized_labels & _SPEC_LABELS or size == "large":
         return Triage(Outcome.READY_TO_SPEC, ("specification_required",))
     return Triage(Outcome.READY_TO_IMPLEMENT, ("implementation_ready",))
