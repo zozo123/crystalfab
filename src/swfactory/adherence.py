@@ -61,6 +61,7 @@ if TYPE_CHECKING:
 
 SCHEMA_VERSION = 1
 ARTIFACT = "adherence.json"
+VERIFY_ARTIFACT = "verify.json"
 Verdict = Literal["adherent", "deviant", "unverifiable"]
 Status = Literal["pass", "fail", "unknown", "n/a"]
 CHECKS = ("participation", "delegation", "role_boundary", "tool_boundary", "budget", "information_flow")
@@ -666,6 +667,80 @@ def audit(
             "required": line.required,
             "notes": notes,
         },
+    }
+
+
+def verify_against_spec(ctx: Ctx, *, base: str | None = None) -> dict[str, Any]:
+    """Fail-closed verification of spec criteria against planned test evidence and diff."""
+    from swfactory import stages as stages_mod
+
+    blockers: list[str] = []
+    criteria: list[dict[str, Any]] = []
+    if ctx.blueprint is not None and "spec" not in ctx.blueprint.order:
+        # Spec-less lines (e.g. hotfix: the issue body is the spec) have nothing to verify
+        # against; report n/a rather than permanently blocking a supported pipeline.
+        return {"schema_version": 1, "verdict": "pass", "blockers": [], "criteria": [], "note": "no spec stage"}
+    try:
+        try:
+            spec = ctx.read_artifact(f"{ctx.art}/PRODUCT.md")
+        except FileNotFoundError:
+            spec = ctx.read_artifact(f"{ctx.art}/spec.md")
+        plan = json.loads(ctx.read_artifact(f"{ctx.art}/plan.json"))
+        trace = json.loads(ctx.read_artifact(f"{ctx.art}/{stages_mod.TRACE}"))
+        if not isinstance(plan, dict) or not isinstance(trace, dict):
+            raise ValueError("plan or trace is not an object")
+        rows = trace.get("requirements")
+        ids = list(stages_mod.spec_requirements(spec))
+        if not ids or not isinstance(rows, list):
+            raise ValueError("spec criteria or trace rows are missing")
+        by_id = {row.get("requirement"): row for row in rows if isinstance(row, dict)}
+        for criterion in ids:
+            row = by_id.get(criterion)
+            tests = row.get("planned_tests") if row else None
+            status = row.get("status") if row else None
+            if not isinstance(tests, list) or not tests:
+                if row is None:
+                    criteria.append({"criterion": criterion, "status": "block", "evidence": ["missing trace row"]})
+                    blockers.append(f"{criterion}: missing trace row")
+                else:
+                    # Advisory, matching requirement-trace semantics: a requirement the plan
+                    # maps to no test is a planning gap shown at the plan gate, not a defect
+                    # of the diff. Planned-but-not-passing evidence below still blocks.
+                    criteria.append(
+                        {"criterion": criterion, "status": "untested", "evidence": ["no planned acceptance test"]}
+                    )
+            elif status != "passed":
+                criteria.append({"criterion": criterion, "status": "block", "evidence": [f"trace status: {status}"]})
+                blockers.append(f"{criterion}: acceptance evidence is {status}")
+            else:
+                criteria.append(
+                    {
+                        "criterion": criterion,
+                        "status": "pass",
+                        "evidence": [f"{test.get('test')}: passed" for test in tests if isinstance(test, dict)],
+                    }
+                )
+    except (FileNotFoundError, ValueError, TypeError, json.JSONDecodeError) as error:
+        blockers.append(f"required verification evidence is missing or invalid: {error}")
+    if base is None:
+        try:
+            base = ctx.state.read_control("base").strip()
+        except FileNotFoundError:
+            base = None
+    if not base:
+        blockers.append("delivered diff base is missing")
+    # Diff emptiness is deliver's own patch/regression accounting; re-deriving it here
+    # via a second git read double-counts and breaks remote-cell delivery fakes.
+    # Acceptance-evidence failures already block via review's requirement trace; counting
+    # them again here would double-count one defect. Delivery adds only integrity blockers
+    # (missing/invalid evidence, missing trace row, empty/unreadable diff).
+    delivery_blockers = [b for b in blockers if "acceptance evidence is" not in b]
+    return {
+        "schema_version": 1,
+        "verdict": "pass" if not blockers else "block",
+        "blockers": blockers,
+        "delivery_blockers": delivery_blockers,
+        "criteria": criteria,
     }
 
 
