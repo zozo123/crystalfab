@@ -51,13 +51,24 @@ def test_matching_diff_and_acceptance_evidence_passes(tmp_path: Path, monkeypatc
     assert adherence.verify_against_spec(ctx, base="base")["verdict"] == "pass"
 
 
-def test_drift_or_missing_criterion_blocks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_untested_requirement_is_advisory_but_planned_not_passed_blocks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     ctx = _ctx(tmp_path)
+    monkeypatch.setattr(stages, "_sh", lambda *_: "src/example.py\n")
     ctx.write_artifact(
         f"{ART}/trace.json",
         json.dumps({"requirements": [{"requirement": "R1", "planned_tests": [], "status": "untested"}]}),
     )
-    monkeypatch.setattr(stages, "_sh", lambda *_: "src/example.py\n")
+    report = adherence.verify_against_spec(ctx, base="base")
+    assert report["verdict"] == "pass"
+    assert report["criteria"][0]["status"] == "untested"
+    ctx.write_artifact(
+        f"{ART}/trace.json",
+        json.dumps(
+            {"requirements": [{"requirement": "R1", "planned_tests": [{"test": "test_works"}], "status": "failed"}]}
+        ),
+    )
     report = adherence.verify_against_spec(ctx, base="base")
     assert report["verdict"] == "block"
-    assert "no planned acceptance test" in report["blockers"][0]
+    assert "acceptance evidence is failed" in report["blockers"][0]

@@ -692,9 +692,16 @@ def verify_against_spec(ctx: Ctx, *, base: str | None = None) -> dict[str, Any]:
             tests = row.get("planned_tests") if row else None
             status = row.get("status") if row else None
             if not isinstance(tests, list) or not tests:
-                evidence = "no planned acceptance test" if row else "missing trace row"
-                criteria.append({"criterion": criterion, "status": "block", "evidence": [evidence]})
-                blockers.append(f"{criterion}: {evidence}")
+                if row is None:
+                    criteria.append({"criterion": criterion, "status": "block", "evidence": ["missing trace row"]})
+                    blockers.append(f"{criterion}: missing trace row")
+                else:
+                    # Advisory, matching requirement-trace semantics: a requirement the plan
+                    # maps to no test is a planning gap shown at the plan gate, not a defect
+                    # of the diff. Planned-but-not-passing evidence below still blocks.
+                    criteria.append(
+                        {"criterion": criterion, "status": "untested", "evidence": ["no planned acceptance test"]}
+                    )
             elif status != "passed":
                 criteria.append({"criterion": criterion, "status": "block", "evidence": [f"trace status: {status}"]})
                 blockers.append(f"{criterion}: acceptance evidence is {status}")
