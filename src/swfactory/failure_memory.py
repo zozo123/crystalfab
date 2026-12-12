@@ -7,12 +7,14 @@ obtain all evidence and authority through the ordinary lifecycle.
 
 from __future__ import annotations
 
+import fcntl
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from swfactory.canonical import atomic_json, json_digest, restrict_dir
+from swfactory.canonical import atomic_json, json_digest, require_sha256, restrict_dir
+from swfactory.security_contract import redact
 
 
 class FailureMemoryError(RuntimeError):
@@ -37,6 +39,9 @@ class FailureRecord:
 
     def to_dict(self) -> dict[str, Any]:
         document = asdict(self)
+        # Signature is derived from the raw failure so lookup resolves; the stored
+        # payload is redacted so captured command/error text cannot retain secrets.
+        document["failure"] = redact(self.failure)
         document["signature"] = self.signature
         return document
 
@@ -60,13 +65,25 @@ class FailureMemory:
     def record(self, record: FailureRecord) -> FailureRecord:
         _validate_record(record)
         path = self._path(record.signature)
-        records = list(self.lookup(record.failure))
-        if record not in records:
-            records.append(record)
-        atomic_json(
-            path,
-            {"schema_version": 1, "signature": record.signature, "records": [item.to_dict() for item in records]},
-        )
+        lock_path = path.with_suffix(".lock")
+        with lock_path.open("a+", encoding="utf-8") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            records = list(self.lookup(record.failure))
+            stored = FailureRecord(
+                failure=redact(record.failure),
+                strategies_tried=record.strategies_tried,
+                evidence=record.evidence,
+                successful_repair_class=record.successful_repair_class,
+                cost=record.cost,
+                latency_seconds=record.latency_seconds,
+                schema_version=record.schema_version,
+            )
+            if stored not in records:
+                records.append(stored)
+            atomic_json(
+                path,
+                {"schema_version": 1, "signature": record.signature, "records": [item.to_dict() for item in records]},
+            )
         restrict_dir(self.root)
         return record
 
@@ -79,11 +96,9 @@ class FailureMemory:
             document = json.loads(path.read_text(encoding="utf-8"))
             if document.get("signature") != signature or document.get("schema_version") != 1:
                 raise FailureMemoryError("failure memory identity mismatch")
-            records = tuple(_record_from_dict(item) for item in document["records"])
+            records = tuple(_record_from_dict(item, signature) for item in document["records"])
         except (OSError, TypeError, ValueError, KeyError) as exc:
             raise FailureMemoryError(f"malformed failure memory: {path}") from exc
-        if any(item.signature != signature for item in records):
-            raise FailureMemoryError("failure memory record signature mismatch")
         return records
 
     def _path(self, signature: str, *, create: bool = True) -> Path:
@@ -96,7 +111,7 @@ class FailureMemory:
         return self.root / f"{token}.json"
 
 
-def _record_from_dict(document: object) -> FailureRecord:
+def _record_from_dict(document: object, expected_signature: str) -> FailureRecord:
     if not isinstance(document, dict):
         raise FailureMemoryError("failure memory record must be an object")
     record = FailureRecord(
@@ -109,7 +124,7 @@ def _record_from_dict(document: object) -> FailureRecord:
         schema_version=document.get("schema_version", 1),
     )
     _validate_record(record)
-    if document.get("signature") != record.signature:
+    if document.get("signature") != expected_signature:
         raise FailureMemoryError("failure memory record signature mismatch")
     return record
 
@@ -118,8 +133,10 @@ def _validate_record(record: FailureRecord) -> None:
     canonical_failure_signature(record.failure)
     if not record.strategies_tried or any(not isinstance(item, str) or not item for item in record.strategies_tried):
         raise FailureMemoryError("strategies_tried must contain nonempty strings")
-    if any(not isinstance(item, str) or not item.startswith("sha256:") for item in record.evidence):
-        raise FailureMemoryError("evidence must contain sha256 digests")
+    for item in record.evidence:
+        if not isinstance(item, str):
+            raise FailureMemoryError("evidence must contain sha256 digests")
+        require_sha256(item, field="evidence", error=FailureMemoryError)
     if record.successful_repair_class is not None and not isinstance(record.successful_repair_class, str):
         raise FailureMemoryError("successful_repair_class must be a string or null")
     if not isinstance(record.cost, (int, float)) or record.cost < 0:
