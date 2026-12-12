@@ -491,3 +491,57 @@ def test_a_proposal_preserves_graduation_work_and_the_limits_of_its_audit() -> N
     assert claim["follow_up"] in order.as_issue()
     assert "does not run the cited tests" in order.as_issue()
     assert "retained execution evidence" in order.done_when.predicate
+
+
+# ------------------------------------------ shadow experiments never self-adopt
+
+
+def test_shadow_improvement_artifact_has_reviewable_fields_and_defaults_to_pending() -> None:
+    from swfactory.self_improvement import ImprovementProposal
+
+    proposal = ImprovementProposal(
+        proposal="Add a reviewer prompt reminder to inspect evidence receipts.",
+        evidence=("review finding: receipt was not cited", "failure evidence: tests/test_review.py::test_receipt"),
+        expected_effect="Fewer reviews omit required evidence references.",
+        evaluation_plan="Compare omitted-receipt findings across the next ten shadow reviews.",
+    )
+
+    assert proposal.to_dict()["human_decision"] == "pending"
+    assert not proposal.adoptable()
+
+
+def test_shadow_improvement_cannot_be_adopted_without_explicit_human_decision() -> None:
+    from swfactory.self_improvement import AdoptionError, ImprovementProposal, require_human_adoption
+
+    proposal = ImprovementProposal("Change prompt", ("review finding",), "reduce misses", "measure next ten runs")
+
+    with pytest.raises(AdoptionError, match="explicit human decision"):
+        require_human_adoption(proposal)
+
+
+def test_shadow_improvement_adoption_requires_an_explicit_adopt_decision() -> None:
+    from swfactory.self_improvement import HumanDecision, ImprovementProposal, require_human_adoption
+
+    proposal = ImprovementProposal(
+        "Change prompt",
+        ("review finding",),
+        "reduce misses",
+        "measure next ten runs",
+        human_decision=HumanDecision.ADOPT,
+    )
+
+    assert require_human_adoption(proposal) is proposal
+
+
+def test_shadow_improvement_rejected_decision_also_fails_closed() -> None:
+    from swfactory.self_improvement import AdoptionError, HumanDecision, ImprovementProposal, require_human_adoption
+
+    proposal = ImprovementProposal(
+        "Change prompt",
+        ("review finding",),
+        "reduce misses",
+        "measure next ten runs",
+        human_decision=HumanDecision.REJECT,
+    )
+    with pytest.raises(AdoptionError, match="explicit human decision"):
+        require_human_adoption(proposal)

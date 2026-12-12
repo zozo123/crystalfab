@@ -64,6 +64,70 @@ class ProposalError(ValueError):
     """A proposal was asked for in a shape the loop refuses to emit."""
 
 
+class AdoptionError(ValueError):
+    """A shadow-improvement proposal lacks an explicit human adoption decision."""
+
+
+class HumanDecision(StrEnum):
+    """The only decisions that can move a shadow experiment beyond proposal."""
+
+    PENDING = "pending"
+    ADOPT = "adopt"
+    REJECT = "reject"
+
+
+@dataclass(frozen=True)
+class ImprovementProposal:
+    """A reviewable shadow experiment, never a self-executing change.
+
+    Findings and their evidence describe why the experiment exists; expected effect and
+    evaluation plan make its success falsifiable.  A proposal is deliberately inert until a
+    human records ``adopt``.  This module does not perform adoption or mutate any controller.
+    """
+
+    proposal: str
+    evidence: tuple[str, ...]
+    expected_effect: str
+    evaluation_plan: str
+    human_decision: HumanDecision = HumanDecision.PENDING
+
+    def validate(self) -> None:
+        if not self.proposal.strip():
+            raise ProposalError("improvement proposal has no proposed skill or prompt change")
+        if not self.evidence or not all(item.strip() for item in self.evidence):
+            raise ProposalError("improvement proposal has no review finding or failure evidence")
+        if not self.expected_effect.strip():
+            raise ProposalError("improvement proposal has no expected effect")
+        if not self.evaluation_plan.strip():
+            raise ProposalError("improvement proposal has no evaluation plan")
+
+    def adoptable(self) -> bool:
+        """Whether an external human explicitly approved this otherwise inert artifact."""
+        self.validate()
+        return self.human_decision is HumanDecision.ADOPT
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema_version": 1,
+            "proposal": self.proposal,
+            "evidence": list(self.evidence),
+            "expected_effect": self.expected_effect,
+            "evaluation_plan": self.evaluation_plan,
+            "human_decision": self.human_decision.value,
+        }
+
+
+def require_human_adoption(proposal: ImprovementProposal) -> ImprovementProposal:
+    """Refuse use of a shadow proposal unless a human explicitly chose adoption.
+
+    Rejection and the default pending state are both fail-closed.  The caller remains responsible
+    for ordinary external promotion; this guard grants no mutation authority.
+    """
+    if not proposal.adoptable():
+        raise AdoptionError("shadow improvement cannot be adopted without explicit human decision 'adopt'")
+    return proposal
+
+
 @dataclass(frozen=True)
 class DoneWhen:
     """A reviewable completion condition and an existing audit that supports its assessment."""

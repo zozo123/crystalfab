@@ -27,10 +27,12 @@ from swfactory.boat import (
     BOAT_STATE_FILE,
     MISSING_KEY,
     BoatError,
+    BoatModelLease,
     BoatSandbox,
     boat_client_from_env,
 )
 from swfactory.config import Config
+from swfactory.credential_lease import LeaseBinding
 from swfactory.sandbox import make_sandbox
 from swfactory.state import RunState
 
@@ -238,10 +240,55 @@ def test_make_sandbox_wires_the_boat_kind_from_the_process_environment(monkeypat
     assert sandbox.workdir == WORKDIR and sandbox.base_branch == "stabilize/main"
 
 
-def test_config_refuses_the_claude_agent_on_boat_and_keeps_the_scripted_one() -> None:
-    with pytest.raises(ValueError, match="no credential path into a boat sandbox"):
+def _lease_binding(*, sandbox_id: str = "boat-1") -> LeaseBinding:
+    return LeaseBinding(
+        factory_run_id="factory:run:0",
+        dag_run_id="run",
+        task_instance_id="job[0].build",
+        stage_id="build",
+        sandbox_id=sandbox_id,
+        attempt_number=1,
+        cell_id="cell_0123456789abcdef01234567",
+        epoch=1,
+        operation_key="boat:build",
+        policy_digest="policy:" + "a" * 64,
+    )
+
+
+def test_config_refuses_claude_on_boat_until_lease_issuer_is_wired() -> None:
+    with pytest.raises(ValueError, match="no wired credential path"):
         _cfg(agent="claude")
     assert _cfg(agent="scripted").sandbox == "boat"
+
+
+def test_boat_claude_uses_only_a_scoped_proxy_lease_for_one_command(tmp_path: Path) -> None:
+    client, sandbox = _cell(tmp_path)
+    binding = _lease_binding()
+    seen: list[LeaseBinding] = []
+    sandbox.model_lease_binding = binding
+    sandbox.model_lease_issuer = lambda got: (
+        seen.append(got) or BoatModelLease("lease_proxy_1", "https://model-proxy.example/v1", binding)
+    )
+    sandbox.ensure()
+    sandbox.run_agent("claude -p 'build it'")
+    command = _commands(client)[-1]
+    assert seen == [binding]
+    assert "ANTHROPIC_BASE_URL=https://model-proxy.example/v1" in command
+    assert "SWF_MODEL_LEASE_ID=lease_proxy_1" in command
+    assert "ANTHROPIC_API_KEY" not in command and "ANTHROPIC_AUTH_TOKEN" not in command
+
+
+def test_boat_claude_refuses_missing_or_mismatched_lease_scope(tmp_path: Path) -> None:
+    _, sandbox = _cell(tmp_path)
+    with pytest.raises(BoatError, match="requires a scoped"):
+        sandbox.run_agent("claude -p hi")
+    binding = _lease_binding()
+    sandbox.model_lease_binding = binding
+    sandbox.model_lease_issuer = lambda _got: BoatModelLease(
+        "lease_proxy_1", "https://model-proxy.example/v1", _lease_binding(sandbox_id="other-boat")
+    )
+    with pytest.raises(BoatError, match="scope does not match"):
+        sandbox.run_agent("claude -p hi")
 
 
 # ---------------------------------------------------------------- the worldgen blueprint
