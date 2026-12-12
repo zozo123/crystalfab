@@ -2,5 +2,7 @@
   "schema_version": 1,
   "measures": "import-reachability",
   "does_not_measure": "execution-reachability. A module counted here is one an import path reaches from an entrypoint. It is NOT proof that anything runs: a module imported inside a CLI command counts as wired even when the code it exposes is never entered. An empty map means no module is unimportable -- it does not mean every subsystem executes.",
-  "modules": {}
+  "modules": {
+    "factory_efficiency": "Pure factory-efficiency aggregation over plain records. Not yet wired: metrics/report surface must supply merged-PR, inference-spend and human-gate-minute records from durable evidence before any number is published."
+  }
 }

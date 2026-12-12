@@ -41,3 +41,15 @@ def test_factory_efficiency_uses_none_when_nothing_merged() -> None:
     assert result["cost_per_merged_pr"] is None
     assert result["shipped_per_dollar_and_human_hour"] is None
     assert result["percent_shipped_without_human_code_edits"] is None
+
+
+def test_nonfinite_and_malformed_values_contribute_no_value() -> None:
+    result = factory_efficiency(
+        [
+            {"merged": True, "inference_spend": float("nan"), "human_gate_minutes": float("inf")},
+            {"merged": True, "inference_spend": -5, "human_gate_minutes": "x"},
+        ]
+    )
+    assert result["inference_spend_total"] == 0.0
+    assert result["human_gate_minutes_total"] == 0.0
+    assert result["cost_per_merged_pr"] == 0.0

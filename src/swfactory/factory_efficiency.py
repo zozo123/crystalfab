@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Mapping
 from typing import Any
 
@@ -41,6 +42,6 @@ def factory_efficiency(records: Iterable[Mapping[str, Any]]) -> dict[str, float 
 
 def _nonnegative_number(value: object) -> float:
     """Return a safe numeric input or zero for invalid values."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
         return 0.0
     return float(value)
