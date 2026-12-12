@@ -448,3 +448,23 @@ OutputAuthority subseteq ExplicitlyGrantedAuthority
 > **Explore nondeterministically, preserve the option to stay liquid, freeze only stable questions,
 > construct explicit derivations for bounded claims, and never allow confidence or computation to
 > masquerade as proof or permission.**
+
+## Anneal-style receipts: the Rust invariant rung
+
+Google's Anneal direction — agents write proofs about unsafe Rust, a small Lean kernel
+checks them, and the output is a receipt (`proven` / `assumed` / `incorrect`) with a
+small trusted computing base — fits exactly one rung here: **Rust reality-kernel
+invariants** (epoch fencing, evidence non-transferability, no blind replay, publication
+requires bound evidence). It does not formalize the Python cortex, Airflow scheduling,
+or agent search, and it must never be described as doing so.
+
+Rules for adopting it, when a spike proves the toolchain runs in our environment:
+
+- A receipt is an **evidence-crystal input**, bound by digest to the exact crate, commit,
+  and invariant statement it proves. `assumed` is not `proven`; an assumption list is
+  part of the claim, not a footnote.
+- Computation cannot mint truth or authority: a green proof about a kernel invariant
+  grants no publication, promotion, or gate authority. Humans still promote.
+- No claim without a retained receipt. Until a receipt exists in-repo and CI can
+  re-check it, this section is a design rung, not a verified capability — and the
+  capability inventory must say so.

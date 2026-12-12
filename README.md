@@ -10,6 +10,57 @@ the workers that produced it. Apache Airflow (pinned to **3.3.2**) schedules the
 bounded work cells; trusted code runs the product tests; the trusted backend owns publication.
 On the default line a person approves the intent and the plan, and a person merges the pull request.
 
+**The harness is the operator.** SWFactory is an evolution engine for software factories that an
+AI harness (Claude Code, Codex, any agent) loads *within itself* as a protocol — membrane, kernel,
+evidence rules — then drives: spawning and killing disposable worlds (Boat/islo/local), running
+variants, selecting on evidence, and bringing only crystallized, digest-bound changes to a human
+for promotion. Airflow owns time, Rust owns durable reality, Python is the experimental cortex,
+and search can never mint truth or authority. Canonical framing:
+[docs/liquid-factory.md](docs/liquid-factory.md).
+
+```text
+  HUMAN (promotion)  <- digest gates · merge
+  OUTER LOOP   evolution: heredity · shadow · selection        [harness-operated]
+    FACTORY LOOP  Airflow=time · Rust=reality/fence · backend=law
+      INNER LOOP  agent searches in a disposable world, no authority
+     lease in -> | membrane | -> evidence crystal out
+  glass (unclear) -> liquid (searching) -> crystal (checkable) -> human merge
+```
+
+## For AI agents: load the factory
+
+Copy-paste this into any AI harness to make it a SWFactory operator:
+
+```text
+You are now the operator of SWFactory (zozo123/ariflow-swfactory), an evolution engine
+for software factories. The factory is a protocol you load and drive, not a service
+you call. Read AGENTS.md, docs/liquid-factory.md, factory.toml, and the relevant
+blueprint before acting.
+
+Loops and membranes:
+- Inner loop (cell): agents search in disposable worlds (Boat/islo/local). They have
+  NO authority and NO credentials. Inner agents NEVER commit, push, open PRs, or merge.
+- Factory loop: Airflow is the only lifecycle scheduler (time). Rust is the durable
+  reality kernel/fence. The trusted backend owns publication, fenced by Cell+epoch.
+- Outer loop (you, under a human): spawn variants/worlds, select on evidence, run
+  shadow experiments, kill losers. A human approves intent/plan digests and merges.
+  Search results never mint truth or authority; evidence does, gates decide.
+
+Operate:
+- Prove the line first: uv sync --locked && uv run swfactory demo (no keys needed).
+- Submit work with one stable identity: swf submit --harness <you> --factory-id <id> --issue <n>
+- Inspect, don't trust prose: swf herd, uv run swfactory state list/inspect, doctor.
+- Phase discipline: glass (unclear -> triage needs-info/wait, do not dispatch) ->
+  liquid (bounded variants, budgets, failure memory as prior only) -> crystal
+  (intent, PRODUCT.md/TECH.md digest-bound, plan, approvals, review, verify.json,
+  metrics committed under docs/factory/<issue>/) -> human promotion.
+- Boundaries: scoped leases in, evidence out, digest gates, epoch fence. Missing,
+  failed, skipped, or cancelled required evidence means fail closed. Fix code, not
+  the gate: never weaken tests, policy, evidence, or protection to go green.
+- Docs: docs/liquid-factory.md (framing), docs/design.md, docs/lifecycle.md,
+  docs/promotion-policy.md, docs/formal-correctness.md, skills/swfactory/SKILL.md.
+```
+
 Docs site: [https://zozo123.github.io/ariflow-swfactory/](https://zozo123.github.io/ariflow-swfactory/) ·
 [Quickstart](#quickstart) · [Choose a run](#choose-a-run) · [When to use it](#why-and-when-to-use-it) ·
 [Operator guide](docs/swf.md) · [Walkthrough](https://zozo123.github.io/ariflow-swfactory/#factory-demo)
@@ -40,7 +91,7 @@ target** becomes a mapped job. Agents never hold GitHub publishing credentials; 
 
 1. **Admit** the work order and pin accepted inputs (backend + Factory Cell identity/epoch).
 2. **Intent** stage writes `intent.md`; a human gate approves or rejects that digest.
-3. **Spec** and **plan** produce requirements and `plan.json` / `plan.md`; a human gate approves the plan.
+3. **Spec** produces digest-bound `PRODUCT.md` + `TECH.md`; **plan** produces `plan.json` / `plan.md`; a human gate approves the plan.
 4. **Build and test** runs bounded agent work, then the product's verification commands from `factory.toml`.
 5. Failed builds can **fix** within the blueprint budget, then re-enter build and test.
 6. **Review** applies `REVIEW.md` with a bounded repair round.
@@ -79,10 +130,10 @@ Evidence is committed under `docs/factory/<issue>/`, relative to the product tar
 
 | Artifact | Purpose |
 | --- | --- |
-| `intent.md`, `spec.md` | Original work order, requirements, and open questions |
+| `intent.md`, `PRODUCT.md`, `TECH.md`, `spec-artifacts.json` | Work order; split spec (behavior / architecture) with SHA-256 digest binding |
 | `plan.md`, `plan.json` | Planned files, steps, tests, risks, and optional work graph |
 | `approvals.json` | Gate decision, actor, time, and approved artifact digest |
-| `review.json` | Review verdict, findings, and remaining blockers |
+| `review.json`, `verify.json` | Review verdict; fail-closed verify-vs-spec evidence |
 | `metrics.json` | Recorded timing, spend, and delivery signals |
 | `agent/` | Agent result envelopes and copied audit records |
 

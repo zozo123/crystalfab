@@ -50,18 +50,36 @@
       <section id="top" class="hero">
         <p class="label">SWFactory · Alpha</p>
         <p class="byline">By <a href="https://yossieliaz.netlify.app/">Yossi Eliaz</a></p>
-        <h1>From GitHub issue to reviewed pull request.</h1>
+        <h1>Agents write the patch. Airflow runs the line. A person approves and merges.</h1>
         <p class="lede">
-          Coding agents write the plan and the code, then review the change. Trusted factory code
-          runs the tests, and the backend publishes a pull request with the evidence attached.
-          Airflow schedules the work. On the default line a person approves the intent and the
-          plan, and a person merges. An autonomous line for documentation-only changes is
-          experimental.
+          SWFactory is an evolution engine for software factories, operated from inside an AI
+          harness: the harness loads the factory as a protocol, spawns disposable worlds, runs
+          variants, and selects on evidence. Airflow owns time, Rust owns durable reality,
+          agents search without authority or credentials, and only a human promotes a
+          crystallized, digest-bound change to merged reality. Alpha.
         </p>
+        <img src="loops.svg" alt="Nested loops: human promotion above harness-operated evolution, factory loop, and inner agent search; glass to liquid to crystal to merged" style="max-width:100%;height:auto" />
         <div class="actions">
           <a class="primary" href="#quickstart">Run the local demo</a>
           <a href="https://github.com/zozo123/ariflow-swfactory">Read the source</a>
         </div>
+      </section>
+
+      <section id="for-agents">
+        <h2>For AI agents: load the factory</h2>
+        <p>Copy-paste into any AI harness to make it a SWFactory operator:</p>
+        <pre><code>You are now the operator of SWFactory (zozo123/ariflow-swfactory), an evolution
+engine for software factories. The factory is a protocol you load and drive, not a
+service you call. Read AGENTS.md, docs/liquid-factory.md, factory.toml first.
+Inner agents search in disposable worlds with NO authority/credentials and NEVER
+commit, push, open PRs, or merge. Airflow is the only scheduler (time); Rust is
+the reality kernel/fence; the backend publishes, fenced by Cell+epoch. You spawn
+variants, select on evidence, kill losers; a human approves digests and merges.
+Prove the line: uv sync --locked &amp;&amp; uv run swfactory demo. Submit with one stable
+identity: swf submit --harness &lt;you&gt; --factory-id &lt;id&gt; --issue &lt;n&gt;. Inspect evidence
+(swf herd, swfactory state), never trust agent prose. Glass (unclear: do not
+dispatch) -&gt; liquid (bounded search) -&gt; crystal (digest-bound evidence) -&gt; human
+promotion. Missing/failed required evidence fails closed. Fix code, not the gate.</code></pre>
       </section>
 
       <section id="quickstart">
