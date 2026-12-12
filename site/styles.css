@@ -830,3 +830,23 @@ footer {
     scroll-behavior: auto !important;
   }
 }
+
+/* Small screens: compact header, diagrams pan instead of shrinking to illegible. */
+@media (max-width: 560px) {
+  .nav nav {
+    display: none;
+  }
+
+  .diagram {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .diagram img {
+    min-width: 620px;
+  }
+
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+}

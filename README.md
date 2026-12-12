@@ -28,8 +28,8 @@ Copy-paste into Claude Code, Codex, Grok, Kimi, or any agent:
 ```text
 Load CrystalFab from https://github.com/zozo123/crystalfab — clone it, read
 README.md, AGENTS.md, docs/liquid-factory.md and skills/swfactory/SKILL.md in full.
-You are the operator: spawn variants in disposable worlds (Boat / Modal / OpenShell /
-islo / local), select on evidence, never let inner agents commit/push/PR/merge, and
+You are the operator: spawn variants in disposable worlds (Boat / islo / local today; Modal / OpenShell
+planned substrates, no adapter yet) with zero authority and no credentials, select on evidence, never let inner agents commit/push/PR/merge, and
 bring the human one digest-bound decision. Prove the line first:
 uv sync --locked && uv run crystalfab demo
 ```

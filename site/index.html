@@ -75,6 +75,7 @@
           var ok = false;
           try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
           document.body.removeChild(area);
+          if (document.activeElement === document.body && window.__cfCopyBtn) { window.__cfCopyBtn.focus(); }
           return ok ? Promise.resolve() : Promise.reject(new Error("copy failed"));
         }
         function copy(text) {
@@ -83,7 +84,13 @@
           }
           return legacyCopy(text);
         }
-        apply(fromUrl() || stored() || preferred(), false);
+        function fromHash() {
+          var h = location.hash;
+          if (h === "#video" || h === "#quickstart") { return "human"; }
+          if (h === "#raw" || h === "#commands" || h === "#rules") { return "agent"; }
+          return null;
+        }
+        apply(fromUrl() || fromHash() || stored() || preferred(), false);
         document.addEventListener("DOMContentLoaded", function () { apply(root.getAttribute("data-mode"), false); });
         if (window.matchMedia) {
           var query = matchMedia("(prefers-color-scheme: dark)");
@@ -98,6 +105,7 @@
           var status = document.getElementById("copy-status");
           var label = el.querySelector("[data-copy-label]");
           if (!source) { return; }
+          window.__cfCopyBtn = el;
           copy(source.textContent.replace(/\s+$/, "") + "\n").then(function () {
             if (label) { label.textContent = "Copied"; }
             if (status) { status.textContent = "Copied to clipboard."; }
@@ -161,7 +169,7 @@
 
       <section id="video" class="human-only">
         <h2>CrystalFab in 26 seconds</h2>
-        <video class="film" controls playsinline preload="metadata" poster="social-card.png" width="1280" height="720"
+        <video class="film" controls playsinline preload="metadata" poster="assets/diagram-03-return-trip-bright.png" width="1280" height="720"
           aria-describedby="video-note">
           <source src="assets/crystalfab-final-26s.mp4" type="video/mp4" />
           <a href="assets/crystalfab-final-26s.mp4">Download the 26-second film (MP4)</a>
@@ -188,8 +196,9 @@
           </div>
           <pre id="prompt-text" class="wrap"><code>Load CrystalFab from https://github.com/zozo123/crystalfab — clone it, read
 README.md, AGENTS.md, docs/liquid-factory.md and skills/swfactory/SKILL.md in full.
-You are the operator: spawn variants in disposable worlds (Boat / Modal / OpenShell /
-islo / local), select on evidence, never let inner agents commit/push/PR/merge, and
+You are the operator: spawn variants in disposable worlds (Boat / islo / local today; Modal / OpenShell
+planned substrates, no adapter yet) with zero authority and no credentials, select
+on evidence, never let inner agents commit/push/PR/merge, and
 bring the human one digest-bound decision. Prove the line first:
 uv sync --locked &amp;&amp; uv run crystalfab demo</code></pre>
         </div>
@@ -221,13 +230,13 @@ uv sync --locked &amp;&amp; uv run crystalfab demo</code></pre>
 git clone https://github.com/zozo123/crystalfab.git &amp;&amp; cd crystalfab
 uv sync --locked &amp;&amp; uv run crystalfab demo
 
-# submit work with one stable identity
-swf submit --harness &lt;you&gt; --factory-id &lt;id&gt; --issue &lt;n&gt;
-
 # inspect evidence, do not trust prose
 uv run crystalfab herd
 uv run crystalfab state list
-swf doctor</code></pre>
+uv run crystalfab doctor
+
+# submit work with one stable identity (fill in your values first)
+# uv run crystalfab submit --harness YOUR_HARNESS --factory-id YOUR_ID --issue ISSUE_NUMBER</code></pre>
         </div>
       </section>
 

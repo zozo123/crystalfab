@@ -114,6 +114,18 @@ def test_homepage_loads_no_external_script() -> None:
         for loader in ("import(", "fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "eval(", "document.write"):
             assert loader not in body, loader
     assert "html:not([data-mode]) .mode-switch" in (SITE / "styles.css").read_text()
+    # The toggle behaviour itself is pinned, not just its absence of network calls:
+    # persistence key, URL override, fragment forcing, pressed state, clipboard.
+    for behaviour in (
+        "crystalfab-mode",
+        "localStorage.setItem",
+        "mode=(human|agent)",
+        "fromHash",
+        "aria-pressed",
+        "navigator.clipboard",
+        "prefers-color-scheme: dark",
+    ):
+        assert behaviour in source, behaviour
 
 
 def test_mode_toggle_is_two_labelled_buttons_with_pressed_state() -> None:
