@@ -1,0 +1,53 @@
+"""Pure, deterministic issue triage; it observes intake data and changes no authority."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Literal
+
+
+class Outcome(StrEnum):
+    READY_TO_IMPLEMENT = "ready-to-implement"
+    READY_TO_SPEC = "ready-to-spec"
+    NEEDS_INFO = "needs-info"
+    WAIT_TO_IMPLEMENT = "wait-to-implement"
+
+
+@dataclass(frozen=True)
+class Triage:
+    outcome: Outcome
+    reasons: tuple[str, ...]
+
+
+_WAIT_LABELS = frozenset({"blocked", "on hold", "wait", "waiting", "needs-dependency"})
+_SPEC_LABELS = frozenset({"needs-spec", "discovery", "product", "design"})
+_MISSING_INTENT = "missing_intent"
+
+
+def classify(
+    *,
+    title: str,
+    body: str,
+    labels: list[str] | tuple[str, ...],
+    size: Literal["small", "medium", "large"] | None = None,
+    ambiguity: Literal["low", "high", "unknown"] | None = None,
+) -> Triage:
+    """Classify one issue without scheduling, mutating labels, or consulting external state.
+
+    Unknown or contradictory signals fail closed to ``needs-info``.  ``size`` is deliberately
+    observational: a large issue still belongs at specification, rather than being dispatched.
+    """
+    normalized_labels = frozenset(label.strip().casefold() for label in labels if label.strip())
+    reasons: list[str] = []
+    if not title.strip() or not body.strip():
+        reasons.append(_MISSING_INTENT)
+    if ambiguity in {"unknown", "high"}:
+        reasons.append(f"ambiguity_{ambiguity}")
+    if normalized_labels & _WAIT_LABELS:
+        return Triage(Outcome.WAIT_TO_IMPLEMENT, tuple(sorted(normalized_labels & _WAIT_LABELS)))
+    if reasons:
+        return Triage(Outcome.NEEDS_INFO, tuple(reasons))
+    if normalized_labels & _SPEC_LABELS or size == "large":
+        return Triage(Outcome.READY_TO_SPEC, ("specification_required",))
+    return Triage(Outcome.READY_TO_IMPLEMENT, ("implementation_ready",))
