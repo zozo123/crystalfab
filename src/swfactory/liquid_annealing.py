@@ -258,7 +258,7 @@ def _run_annealed_review(ctx: stages.Ctx) -> StageResult:
     annealing_path = f"{ctx.art}/annealing.json"
     stages._assert_workspace_head(ctx, "review")
     base = ctx.state.read_control("base").strip()
-    spec = stages._read_or(ctx, f"{ctx.art}/PRODUCT.md") if stages._read_or(ctx, f"{ctx.art}/PRODUCT.md") or stages._read_or(ctx, f"{ctx.art}/spec.md") else stages._read_or(ctx, f"{ctx.art}/spec.md")
+    spec = stages._read_or(ctx, f"{ctx.art}/PRODUCT.md") or stages._read_or(ctx, f"{ctx.art}/spec.md")
     plan = ctx.read_artifact(f"{ctx.art}/plan.md")
     plan_data = stages._read_json(ctx, f"{ctx.art}/plan.json", None)
     trace_path = f"{ctx.art}/{stages.TRACE}"

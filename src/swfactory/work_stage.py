@@ -809,7 +809,7 @@ def build_and_test(ctx: stages.Ctx) -> StageResult:
         from swfactory.replica_fusion import execute_fusion_stage
 
         return execute_fusion_stage(ctx)
-    spec_text = stages._read_or(ctx, f"{ctx.art}/PRODUCT.md") if stages._read_or(ctx, f"{ctx.art}/PRODUCT.md") or stages._read_or(ctx, f"{ctx.art}/spec.md") else stages._read_or(ctx, f"{ctx.art}/spec.md")
+    spec_text = stages._read_or(ctx, f"{ctx.art}/PRODUCT.md") or stages._read_or(ctx, f"{ctx.art}/spec.md")
     plan_text = ctx.read_artifact(f"{ctx.art}/plan.md")
     plan = _load_plan(ctx)
     population_guidance, population_artifacts, population_numbers = _population_search(ctx)
