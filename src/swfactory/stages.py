@@ -2873,7 +2873,7 @@ def deliver(ctx: Ctx) -> StageResult:
     verification = adherence.verify_against_spec(ctx, base=base)
     ctx.write_artifact(f"{ctx.art}/{adherence.ARTIFACT}", adherence.render(audit))
     ctx.write_artifact(f"{ctx.art}/{adherence.VERIFY_ARTIFACT}", adherence.render(verification))
-    blockers += len(verification["blockers"])
+    blockers += len(verification.get("delivery_blockers", verification["blockers"]))
     metrics_mod.write_run_metrics(
         ctx,
         stages,

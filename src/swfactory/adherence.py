@@ -681,7 +681,10 @@ def verify_against_spec(ctx: Ctx, *, base: str | None = None) -> dict[str, Any]:
         # against; report n/a rather than permanently blocking a supported pipeline.
         return {"schema_version": 1, "verdict": "pass", "blockers": [], "criteria": [], "note": "no spec stage"}
     try:
-        spec = ctx.read_artifact(f"{ctx.art}/spec.md")
+        try:
+            spec = ctx.read_artifact(f"{ctx.art}/PRODUCT.md")
+        except FileNotFoundError:
+            spec = ctx.read_artifact(f"{ctx.art}/spec.md")
         plan = json.loads(ctx.read_artifact(f"{ctx.art}/plan.json"))
         trace = json.loads(ctx.read_artifact(f"{ctx.art}/{stages_mod.TRACE}"))
         if not isinstance(plan, dict) or not isinstance(trace, dict):
@@ -734,10 +737,15 @@ def verify_against_spec(ctx: Ctx, *, base: str | None = None) -> dict[str, Any]:
                 blockers.append("delivered diff is empty")
         except Exception as error:  # noqa: BLE001
             blockers.append(f"delivered diff cannot be read: {error}")
+    # Acceptance-evidence failures already block via review's requirement trace; counting
+    # them again here would double-count one defect. Delivery adds only integrity blockers
+    # (missing/invalid evidence, missing trace row, empty/unreadable diff).
+    delivery_blockers = [b for b in blockers if "acceptance evidence is" not in b]
     return {
         "schema_version": 1,
         "verdict": "pass" if not blockers else "block",
         "blockers": blockers,
+        "delivery_blockers": delivery_blockers,
         "criteria": criteria,
     }
 
