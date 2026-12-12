@@ -459,7 +459,6 @@ def managed_worker_fix() -> str:
     )
 
 
-
 def dark_worker_boundary(env: Mapping[str, str], config: Mapping[str, object] | None = None) -> Check:
     """Fail closed when a worker/coding sandbox receives forbidden authority.
 
@@ -473,9 +472,7 @@ def dark_worker_boundary(env: Mapping[str, str], config: Mapping[str, object] | 
     }
     config = config or {}
     forbidden.update(
-        f"config.{key}"
-        for key, value in config.items()
-        if value is not None and key in _DARK_WORKER_CONFIG_KEYS
+        f"config.{key}" for key, value in config.items() if value is not None and key in _DARK_WORKER_CONFIG_KEYS
     )
     if forbidden:
         names = ", ".join(sorted(forbidden))
@@ -492,6 +489,7 @@ def dark_worker_boundary(env: Mapping[str, str], config: Mapping[str, object] | 
         "no ambient GitHub token, publication authority, control-plane mutation, broker bypass, "
         "or implicit secret injection",
     )
+
 
 def _check_managed_workers(env: Mapping[str, str]) -> Check:
     """Can a backend-managed work cell reach the backend from inside the worker?
@@ -650,13 +648,11 @@ def run_doctor(
         checks.append(_check_claude(runner, required=True))
     checks.append(_check_blueprint(cfg.blueprint))
     checks.append(_check_factory_toml(cfg, runner, root))
-    # The backend coordinates are a worker-to-backend callback capability, not a raw
-    # publication credential; audit the projected coding-cell environment separately.
-    worker_env = {key: value for key, value in env.items() if key != "SWF_BACKEND_TOKEN"}
-    # `doctor` may execute on the backend host, where its publication token is legitimate.
-    # Only treat it as a dark-worker violation when callers supply an explicit worker projection.
-    if worker_env.get("SWF_DARK_WORKER") == "1":
-        checks.append(dark_worker_boundary(worker_env))
+    # Dark-worker boundary runs by default: an opt-in flag nobody sets is fail-open.
+    # The one legitimate exemption is the backend host itself, where publication
+    # credentials belong; it must declare itself explicitly.
+    if env.get("SWF_DOCTOR_IS_BACKEND_HOST") != "1":
+        checks.append(dark_worker_boundary(env))
     checks.append(_check_managed_workers(env))
     return checks
 

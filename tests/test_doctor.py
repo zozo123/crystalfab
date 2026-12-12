@@ -862,7 +862,7 @@ def test_dark_worker_boundary_fails_closed_without_reporting_values(
 
 
 def test_doctor_reports_dark_worker_boundary() -> None:
-    env = {**MANAGED_ENV, "GH_TOKEN": "never-print", "SWF_DARK_WORKER": "1"}
+    env = {**MANAGED_ENV, "GH_TOKEN": "never-print"}
     checks = by_name(run_doctor(cfg(), green(), root=ROOT, env=env))
     check = checks["dark-worker boundary"]
     assert not check.ok
