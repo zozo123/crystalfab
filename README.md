@@ -25,6 +25,8 @@ kernel owns reality, Python is the fast experimental cortex. Alpha.
 
 ▶ [CrystalFab in 28 seconds](https://app.heygen.com/videos/crystalfab-the-evidence-gated-agent-factory-ae578c97ccc64320961337f2d302752b) (HeyGen, watermarked)
 
+**Keep your flow. Keep your harness. Just add CrystalFab** — paste one prompt, your harness becomes the command center. No rip-and-replace.
+
 ## Run it (20 seconds, no keys)
 
 ```sh
