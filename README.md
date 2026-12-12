@@ -50,9 +50,9 @@ Scripted replay: no model key, no Airflow, no Docker. Inspect with
 
 ## Watch it (26 seconds)
 
-[![Watch: CrystalFab in 26 seconds](site/social-card.png)](https://zozo123.github.io/crystalfab/#video)
+[![Watch: CrystalFab in 26 seconds](site/assets/movie-poster.jpg)](https://zozo123.github.io/crystalfab/#video)
 
-▶ [CrystalFab in 26 seconds](https://app.heygen.com/video-agent/e9b580befd4540f9b1e1d6078430e97b) (HeyGen, watermarked)
+▶ [CrystalFab in 26 seconds](https://app.heygen.com/videos/crystalfab-v5-final-liquid-inside-crystal-out-2548d3c8cc024607ae880694ed488bb8) (HeyGen, watermarked)
 
 ## How it flows
 
