@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-Reason = Literal["admitted", "window_full", "outranked"]
+Reason = Literal["admitted", "already_admitted", "window_full", "outranked"]
 
 
 @dataclass(frozen=True)
@@ -67,14 +67,14 @@ class QueueGovernor:
             raise ValueError("proposal_id must be nonempty")
         if now < proposal.enqueued_at:
             raise ValueError("now cannot precede proposal enqueue time")
-        if proposal.proposal_id not in {item.proposal_id for item in pending}:
+        if proposal not in pending:
             raise ValueError("pending must include proposal")
         if len({item.proposal_id for item in pending}) != len(pending):
             raise ValueError("pending proposal ids must be unique")
 
         state = self._for_now(now)
         if proposal.proposal_id in state.admitted:
-            return state, AdmissionDecision(False, "window_full", state.window_start, len(state.admitted))
+            return state, AdmissionDecision(True, "already_admitted", state.window_start, len(state.admitted))
         if len(state.admitted) >= state.max_admissions:
             return state, AdmissionDecision(False, "window_full", state.window_start, len(state.admitted))
 

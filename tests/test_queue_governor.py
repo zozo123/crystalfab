@@ -36,3 +36,17 @@ def test_new_window_resets_capacity() -> None:
     governor, decision = governor.decide(second, (second,), now=60)
     assert decision.admitted is True
     assert governor.window_start == 60
+
+
+def test_requery_already_admitted_and_spoofed_pending_rejected() -> None:
+    import pytest
+
+    governor = QueueGovernor(max_admissions=5, window_seconds=60, aging_interval=10)
+    proposal = Proposal("a", priority=0, enqueued_at=0)
+    governor, first = governor.decide(proposal, (proposal,), now=1)
+    _, again = governor.decide(proposal, (proposal,), now=2)
+    assert first.reason == "admitted"
+    assert again.admitted and again.reason == "already_admitted"
+    spoofed = Proposal("a", priority=-100, enqueued_at=0)
+    with pytest.raises(ValueError):
+        QueueGovernor(max_admissions=1, window_seconds=60, aging_interval=10).decide(proposal, (spoofed,), now=0)
