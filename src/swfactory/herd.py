@@ -1039,7 +1039,7 @@ def snapshot_data(snapshot: Snapshot) -> dict:
     }
 
 
-def snapshot_text(snapshot: Snapshot) -> str:
+def snapshot_text(snapshot: Snapshot, *, brief: bool = False) -> str:
     """The same snapshot as a few lines for a CI log (``--once`` without ``--json``)."""
     data = snapshot_data(snapshot)
     lines = [
@@ -1047,6 +1047,8 @@ def snapshot_text(snapshot: Snapshot) -> str:
         f"runs {len(data['runs'])}  jobs {sum(len(r['jobs']) for r in data['runs'])}  "
         f"gates {len(data['gates'])}  prs {len(data['prs'])}  sandboxes {len(data['sandboxes'])}"
     ]
+    if brief:
+        return lines[0] + ("  errors: " + ", ".join(sorted(data["errors"])) if data["errors"] else "")
     lines += [
         f"run  {r['dag_id']}/{r['run_id']} {r['state']}"
         + "".join(f"\n  job {job_index(j['map_index'])} {j['issue']} {j['stage']} {j['state']}" for j in r["jobs"])
@@ -1057,10 +1059,15 @@ def snapshot_text(snapshot: Snapshot) -> str:
     return "\n".join(lines)
 
 
-def drive_once(collector: Collector, *, as_json: bool = True, out: Callable[[str], Any] = print) -> int:
+def drive_once(
+    collector: Collector, *, as_json: bool = True, brief: bool = False, out: Callable[[str], Any] = print
+) -> int:
     """Print exactly one snapshot and return the exit code (always 0: this is a read)."""
     snapshot = collector.collect()
-    out(json.dumps(snapshot_data(snapshot), indent=2) if as_json else snapshot_text(snapshot))
+    if as_json:
+        out(json.dumps(snapshot_data(snapshot), sort_keys=True, separators=(",", ":")))
+    else:
+        out(snapshot_text(snapshot, brief=brief))
     return 0
 
 
@@ -1119,6 +1126,7 @@ def main(
     refresh_s: float = 5.0,
     dag_ids: Sequence[str] | None = None,
     once: bool = False,
+    brief: bool = False,
     json_out: bool = False,
     approve_all_gates: bool = False,
     reject: bool = False,
@@ -1148,8 +1156,8 @@ def main(
             actor=clients.info.actor,
             out=out,
         )
-    if once or json_out:
-        return drive_once(clients.collector, as_json=json_out, out=out)
+    if once or brief or json_out:
+        return drive_once(clients.collector, as_json=json_out, brief=brief, out=out)
     HerdApp(clients.collector, clients.actions, info=clients.info, refresh_s=refresh_s).run()
     return 0
 

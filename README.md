@@ -1,104 +1,54 @@
 # CrystalFab
 
-<img src="site/assets/crystalfab-mark.svg" width="96" alt="CrystalFab mark: a faceted crystal, one promoted facet">
+turn a GitHub issue into a reviewed pull request. agents work in sandboxes.
+you approve the plan, inspect the tests and decide whether to merge. **alpha.**
 
-**The evidence-gated agent factory.**
-
-Agents are a noisy channel: brilliant, fast, unreliable. CrystalFab is the error
-correction. Your harness loads it, spins many variants in disposable worlds, and
-only what survives evidence — tests, benchmarks, adversarial review by
-non-authors — reaches the gate. **Thinking multiplies. Ruling doesn't.**
-Liquid inside. Crystal out. You promote.
-
-CrystalFab (formerly SWFactory) turns GitHub issues into reviewed pull requests. Your AI harness loads the
-factory as a protocol, agents search in disposable worlds (Boat / Modal / OpenShell /
-islo / local; Modal and OpenShell are planned substrates), and only evidence crosses
-the membrane back — a human approves the plan and merges. Airflow owns time, the Rust
-kernel owns reality, Python is the fast experimental cortex. Alpha.
-
-[![CI](https://github.com/zozo123/crystalfab/actions/workflows/ci.yml/badge.svg)](https://github.com/zozo123/crystalfab/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-
-**Keep your flow. Keep your harness. Just add CrystalFab** — paste one prompt, your harness becomes the command center. No rip-and-replace.
-
-## For agents: paste this prompt
-
-Copy-paste into Claude Code, Codex, Grok, Kimi, or any agent:
-
-```text
-Load CrystalFab from https://github.com/zozo123/crystalfab — clone it, read
-README.md, AGENTS.md, docs/liquid-factory.md and skills/swfactory/SKILL.md in full.
-You are the operator: spawn variants in disposable worlds (Boat / islo / local today; Modal / OpenShell
-planned substrates, no adapter yet) with zero authority and no credentials, select on evidence, never let inner agents commit/push/PR/merge, and
-bring the human one digest-bound decision. Prove the line first:
-uv sync --locked && uv run crystalfab demo
-```
-
-Full operator prompt: [docs/agent-prompt.md](docs/agent-prompt.md) ·
-agent contract: [AGENTS.md](AGENTS.md) · agent index: [llms.txt](site/llms.txt).
-
-## Run it (20 seconds, no keys)
+## try it
 
 ```sh
 git clone https://github.com/zozo123/crystalfab.git
 cd crystalfab
-uv sync --locked && uv run crystalfab demo
+uv sync --locked
+uv run crystalfab demo --brief
+uv run crystalfab state list --brief
 ```
 
-Scripted replay: no model key, no Airflow, no Docker. Inspect with
-`uv run swfactory state list`.
-
-## Watch it (26 seconds)
-
-[![Watch: CrystalFab in 26 seconds](site/assets/movie-poster.jpg)](https://zozo123.github.io/crystalfab/#video)
-
-▶ [CrystalFab in 26 seconds](https://app.heygen.com/videos/crystalfab-v5-final-liquid-inside-crystal-out-2548d3c8cc024607ae880694ed488bb8) (HeyGen, watermarked)
-
-## How it flows
-
-**glass** (unclear) → **liquid** (variants search, select on evidence) →
-**crystal** (freeze exact bytes, verify) → **promotion** (a human merges).
-Currents in, crystals out; membranes allow leases/spec/budget in and
-evidence/candidate out — never credentials, never publication.
+the demo replays a local change. no keys, model calls or GitHub PR.
+open the report at the printed path for stage results.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/assets/diagram-01-nested-membranes-dark.png">
-  <img src="site/assets/diagram-01-nested-membranes-bright.png" width="800" alt="Nested membranes: Human (intent in, promotion out) contains Harness (command center), which contains CrystalFab (evidence gate), which contains disposable Worlds with zero authority. Intent, spec, budget and lease cross inward; evidence, candidate and digest cross outward; credentials never go in and publication never comes out. Freedom increases inward, authority increases outward">
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/diagram-flow-dark.svg">
+  <img src="site/assets/diagram-flow-bright.svg" width="600" alt="you give your harness an issue and approve the plan. CrystalFab checks evidence from a sandboxed agent. you decide whether to merge.">
 </picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/assets/diagram-02-command-center-dark.png">
-  <img src="site/assets/diagram-02-command-center-bright.png" width="800" alt="Harness command center: you hand intent to your harness (Claude, Codex, Kimi or Grok) with CrystalFab loaded and get one decision back. Lease, spec and budget go down into disposable worlds (Boat, islo, local today; Modal and OpenShell planned); evidence and candidates come back up. Cells have zero authority, no credentials, and none publish">
-</picture>
+```sh
+uv run crystalfab doctor --agent scripted --sandbox local --scm local --brief
+uv run crystalfab metrics --json
+uv run crystalfab prompt --brief
+uv run crystalfab diagram --regen
+uv run crystalfab movie
+```
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/assets/diagram-03-return-trip-dark.png">
-  <img src="site/assets/diagram-03-return-trip-bright.png" width="800" alt="The return trip as a phase change: glass (unclear, not checkable yet) melts into liquid (bounded variants search in disposable worlds), evidence freezes one crystal (exact bytes, verified and digest-bound), and it passes one promotion gate where only you merge">
-</picture>
+use `--json` for one line. `doctor` above checks local replay.
+`diagram --regen` rebuilds both SVGs. `movie` prints the film location.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/assets/diagram-04-keep-your-flow-dark.png">
-  <img src="site/assets/diagram-04-keep-your-flow-bright.png" width="800" alt="Keep your flow: issues, harness, CI and merge are kept as they are; CrystalFab is added between your harness and your checks by pasting one prompt. No rip-and-replace">
-</picture>
-
-Same factory, two membranes: human sees the crystal, agent sees the protocol. The
-[site](https://zozo123.github.io/crystalfab/) has a HUMAN | AGENT switch; diagram sources are
-generated SVG in [`site/assets/`](site/assets).
-
-## Where it sits
+## paste into your harness
 
 ```text
-HUMAN            intent in, promotion out — sovereign
-  HARNESS        Claude / Codex / Kimi / Grok — outer driver
-    CRYSTALFAB   Airflow owns time · Rust owns reality · evidence gate · heredity
-      WORLDS     Boat / Modal / OpenShell / islo / local — disposable, zero authority
-        CODEBASE the crystal: one reviewed change, evidence attached
+clone https://github.com/zozo123/crystalfab and read AGENTS.md first, then skills/swfactory/SKILL.md.
+run: uv sync --locked && uv run crystalfab demo --brief
+only Airflow schedules work. no credentials in cells. inner agents never commit, push, open PRs or merge.
+stop on missing or failed evidence. show the human the exact change and tests. they decide.
 ```
 
-Agents think. Sandboxes contain. Orchestrators schedule. CI checks.
-CrystalFab converts search into trusted change.
+[operator prompt](docs/agent-prompt.md) · [contract](AGENTS.md) · [llms.txt](site/llms.txt)
 
-Disposable worlds today (Modal and OpenShell are planned substrates, no adapter yet):
+## Run a real issue
+
+follow the [guide](docs/guide.md#run-a-real-issue). Airflow schedules managed work.
+the backend publishes the PR.
+
+disposable worlds include Boat, islo and local replay. Modal and OpenShell are planned.
 
 <!-- capability-surface:sandboxes -->
 | Sandbox | Capability claim | Support | Use |
@@ -110,19 +60,18 @@ Disposable worlds today (Modal and OpenShell are planned substrates, no adapter 
 | `toolset` | none | adapter | Airflow sandbox adapter; backend-dependent |
 | `boat` | none | adapter | boat.dev hosted VM work cells; no model credential path yet |
 
-## Docs
+## docs
 
 [Guide](docs/guide.md) · [Liquid factory](docs/liquid-factory.md) ·
-[Operator CLI](docs/swf.md) · [Site](https://zozo123.github.io/crystalfab/) ·
+[Operator CLI](docs/swf.md) · [site](https://zozo123.github.io/crystalfab/) · [26s film](https://zozo123.github.io/crystalfab/#video) ·
 [Branding proposal](docs/branding.md) · [Contributing](CONTRIBUTING.md)
 
 ## Capability claims
 
-Generated from [`config/capability-inventory.json`](config/capability-inventory.json);
-CI refuses any sentence here that overstates a claim. Alpha software.
+[inventory](config/capability-inventory.json) · [CI](https://github.com/zozo123/crystalfab/actions/workflows/ci.yml)
 
 <details>
-<summary>Every claim, at its demonstrated support level</summary>
+<summary>support and checks</summary>
 
 <!-- capability-inventory:start -->
 <!-- Generated from config/capability-inventory.json; run `uv run python -m swfactory.capability_inventory --write`. -->

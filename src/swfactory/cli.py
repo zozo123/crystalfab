@@ -9,12 +9,14 @@ win over them (see ``runtime.job_config``).
 from __future__ import annotations
 
 import json
+import sys
 import urllib.error
 import urllib.request
 import uuid
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from datetime import UTC, datetime
+from io import StringIO
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
@@ -32,9 +34,9 @@ if TYPE_CHECKING:
     from swfactory.blueprint import Blueprint
     from swfactory.config import Config
     from swfactory.dispatch import DeliveryInbox
-    from swfactory.models import RunReport
+    from swfactory.models import Approval, RunReport
     from swfactory.population_manifest import PopulationManifest
-    from swfactory.stages import Approver, Ctx
+    from swfactory.stages import Approver, Ctx, Gate
 
 # Heavy subsystems (blueprint/agent/config/runtime/stages: pydantic, provider and
 # sandbox graphs, ~0.5s of import) load inside the commands that use them, not at
@@ -140,6 +142,14 @@ def _fail(prefix: str, *errors: type[Exception], code: int = 2) -> Iterator[None
 
 def _echo_json(document: Any, *, sort: bool = True) -> None:
     typer.echo(json.dumps(document, indent=2, sort_keys=sort))
+
+
+Brief = Annotated[bool, typer.Option("--brief", help="show a short summary")]
+CompactJSON = Annotated[bool, typer.Option("--json", help="one compact JSON line")]
+
+
+def _compact_json(document: Any) -> None:
+    typer.echo(json.dumps(document, sort_keys=True, separators=(",", ":")))
 
 
 def _echo_fields(document: dict[str, Any]) -> None:
@@ -276,6 +286,34 @@ def _overrides(**flags: Any) -> dict[str, Any]:
     return {key: value for key, value in flags.items() if value is not None}
 
 
+def _gate_on_stderr(gate: Gate, ctx: Ctx) -> Approval:
+    """Never hide a human gate when suppressing stage progress on stdout."""
+    from swfactory.stages import cli_approver
+
+    with redirect_stdout(sys.stderr):
+        return cli_approver(gate, ctx)
+
+
+def _demo_result(run_id: str | None, status: str) -> dict[str, Any]:
+    return {"agent": None, "report": None, "run_id": run_id, "status": status, "tests_passed": None}
+
+
+@contextmanager
+def _demo_output(enabled: bool, run_id: str | None) -> Iterator[list[dict[str, Any]] | None]:
+    """Reserve stdout for one document, even on configuration errors or interrupted gates."""
+    if not enabled:
+        yield None
+        return
+    results = []
+    try:
+        with redirect_stdout(sys.stderr):
+            yield results
+    finally:
+        if not results:  # no job list yet (e.g. the blueprint could not be loaded)
+            results.append(_demo_result(run_id, "config_error"))
+        _compact_json(results[0] if len(results) == 1 else results)
+
+
 def _run_jobs(
     bp: Blueprint,
     issues: list[str],
@@ -284,6 +322,8 @@ def _run_jobs(
     targets: list[str] | None = None,
     keep_sandbox: bool = False,
     show_next_steps: bool = False,
+    brief: bool = False,
+    results: list[dict[str, Any]] | None = None,
 ) -> None:
     """Run every (issue x target) job of ``bp`` in sequence. ``overrides`` are the CLI flags the
     user passed (``None`` = not passed). Each job's report is printed as a table and written to
@@ -311,41 +351,86 @@ def _run_jobs(
             return
     with _fail("config error", ValueError):
         jobs = bp.jobs({"issues": issues, **({"targets": targets} if targets else {})})
-    # Before the first job provisions anything: every job in one invocation shares the sandbox
-    # provider, so one check answers for all of them. What this replaces is the provider's own
-    # error several stages in, after a cell already existed.
-    with _fail("run unavailable", StageError, code=1):
-        runtime_mod._preflight(job_config(bp, jobs[0], run_id=run_id, overrides=overrides))
+    job_ids = [run_id if len(jobs) == 1 else f"{run_id}-{job['job_idx']}" for job in jobs]
+    if results is not None:
+        results.extend(_demo_result(job_id, "config_error") for job_id in job_ids)
+    # All jobs share a provider. Preflight once before provisioning any of them.
+    with _fail("config error", ValueError):
+        cfg = job_config(bp, jobs[0], run_id=run_id, overrides=overrides)
+    compact = brief or results is not None
+    if compact and cfg.agent != "scripted":
+        typer.echo(f"checking {cfg.sandbox} for {cfg.agent}", err=True)
+    if results is not None:
+        for row in results:
+            row.update(agent=cfg.agent, status="not_run")
+    try:
+        runtime_mod._preflight(cfg)
+    except StageError as e:
+        for row in results or ():
+            row["status"] = "unavailable"
+        typer.echo(f"run unavailable: {e}", err=True)
+        raise typer.Exit(1) from e
 
     failed = False
-    for job in jobs:
-        if len(jobs) > 1:
+    for index, (job, job_run_id) in enumerate(zip(jobs, job_ids, strict=True)):
+        if len(jobs) > 1 and not compact:
             where = f"{job['repo']}/{job['dir']}".rstrip("/")
             typer.echo(f"\n=== job {job['job_idx'] + 1}/{len(jobs)}: {job['issue']} -> {where}")
-        job_run_id = run_id if len(jobs) == 1 else f"{run_id}-{job['job_idx']}"
+        result = results[index] if results is not None else None
+        if compact and cfg.agent != "scripted":
+            typer.echo(f"starting {cfg.agent} run {job_run_id}", err=True)
         try:
             ctx = build_ctx(bp, job, run_id=job_run_id, overrides=overrides)
         except ValueError as e:
+            if result is not None:
+                result["status"] = "config_error"
             typer.echo(f"config error: {e}", err=True)
             raise typer.Exit(2) from e
         except StageError as e:
+            if result is not None:
+                result["status"] = "unavailable"
             typer.echo(f"run unavailable: {e}", err=True)
             failed = True
             continue
-        if ctx.cfg.agent == "scripted":
+        if ctx.cfg.agent == "scripted" and not compact:
             typer.echo(f"{SCRIPTED_BANNER}; fixtures: {ctx.cfg.fixtures_dir}")
+        if result is not None:
+            result.update(agent=ctx.cfg.agent, status="failed")
         try:
-            report = run_ctx(ctx, keep_sandbox=keep_sandbox)
+            if compact:
+                # The stage driver and local SCM print progress and a full PR body.
+                with redirect_stdout(StringIO()):
+                    report = run_ctx(ctx, approver=_gate_on_stderr, keep_sandbox=keep_sandbox)
+            else:
+                report = run_ctx(ctx, keep_sandbox=keep_sandbox)
+        except (typer.Abort, KeyboardInterrupt, EOFError):
+            if result is not None:
+                result["status"] = "aborted"
+            raise
         except StageError as e:
             typer.echo(f"stage failed: {e}", err=True)
             failed = True
             continue
-        typer.echo("\n" + report.table())
         blocked = any(s.status == "blocked" for s in report.stages)
         failed = failed or blocked or not report.tests_passed
+        if not compact:
+            typer.echo("\n" + report.table())
+            continue
+
+        status = "passed" if report.tests_passed else "failed"
+        if blocked:
+            status = "blocked"
+        elif any(s.status == "failed" for s in report.stages):
+            status = "failed"
+        path = f".factory/{report.run_id}/report.json"
+        if result is not None:
+            result.update(status=status, tests_passed=report.tests_passed, report=path)
+        else:
+            agent = "scripted replay" if report.agent == "scripted" else report.agent
+            typer.echo(f"{agent} {report.run_id}: {status}\n{path}")
     if failed:
         raise typer.Exit(1)
-    if show_next_steps:
+    if show_next_steps and not compact:
         typer.echo("\nNext steps:")
         typer.echo(f"  1. Open .factory/{run_id}/pr.md")
         typer.echo("  2. Run: uv run swfactory state list")
@@ -590,6 +675,66 @@ def provenance_verify(
 app.add_typer(provenance_app, name="provenance")
 
 
+_PROMPT = """clone https://github.com/zozo123/crystalfab and read AGENTS.md first, then skills/swfactory/SKILL.md.
+run: uv sync --locked && uv run crystalfab demo --brief
+only Airflow schedules work. no credentials in cells. inner agents never commit, push, open PRs or merge.
+stop on missing or failed evidence. show the human the exact change and tests. they decide."""
+
+
+def _estimated_tokens(text: str) -> int:
+    return (len(text) + 3) // 4
+
+
+@app.command()
+def prompt(
+    brief: Annotated[bool, typer.Option("--brief", help="add word and estimated token counts on stderr")] = False,
+    json_out: CompactJSON = False,
+) -> None:
+    """Print a short operator prompt to paste into your harness."""
+    words = len(_PROMPT.split())
+    tokens = _estimated_tokens(_PROMPT)
+    if json_out:
+        _compact_json({"prompt": _PROMPT, "words": words, "estimated_tokens": tokens})
+        return
+    typer.echo(_PROMPT)
+    if brief:
+        typer.echo(f"{words} words, ~{tokens} tokens", err=True)
+
+
+def _site_asset(name: str) -> str:
+    """Wheels omit the site; fall back to Pages without fetching anything."""
+    path = FACTORY_ROOT / "site" / "assets" / name
+    return str(path) if path.is_file() else f"https://zozo123.github.io/crystalfab/assets/{name}"
+
+
+@app.command()
+def movie() -> None:
+    """Print the path or URL of the 26-second film."""
+    typer.echo(_site_asset("crystalfab-final-26s.mp4"))
+
+
+@app.command()
+def diagram(
+    regen: Annotated[bool, typer.Option("--regen", help="regenerate both SVGs in the source checkout")] = False,
+    json_out: CompactJSON = False,
+) -> None:
+    """Print paths to the bright and dark flow diagrams."""
+    import subprocess
+
+    script = FACTORY_ROOT / "site" / "gen_diagrams.py"
+    if regen:
+        if not script.is_file():
+            typer.echo("regeneration needs a source checkout: uv run crystalfab diagram --regen", err=True)
+            raise typer.Exit(2)
+        with _fail("diagram", OSError, subprocess.CalledProcessError):
+            subprocess.run([sys.executable, str(script)], check=True)
+    paths = {mode: _site_asset(f"diagram-flow-{mode}.svg") for mode in ("bright", "dark")}
+    if json_out:
+        _compact_json(paths)
+    else:
+        typer.echo("\n".join(paths.values()))
+
+
 @app.command()
 def demo(
     real: Annotated[bool, typer.Option(help="claude agent, islo sandbox, github scm, prompt")] = False,
@@ -608,9 +753,11 @@ def demo(
     keep_sandbox: Annotated[
         bool, typer.Option(help="leave a remote cell up for inspection or a rerun with the same --run-id")
     ] = False,
+    brief: Brief = False,
+    json_out: CompactJSON = False,
 ) -> None:
     """Run the default line on demo/issue.md: scripted replay by default, the real path with
-    --real."""
+    --real. JSON is one result object, or an ordered array for multiple jobs."""
     from swfactory.approval_policy import SCRIPTED_REPLAY_FIXTURE
 
     preset = (
@@ -626,43 +773,58 @@ def demo(
             "gate_replay": str(SCRIPTED_REPLAY_FIXTURE),
         }
     )
-    bp = _load_blueprint(DEFAULT_BLUEPRINT)
-    if fusion:
-        from swfactory.blueprint import FusionSpec
+    with _demo_output(json_out, run_id) as results:
+        bp = _load_blueprint(DEFAULT_BLUEPRINT)
+        if fusion:
+            from swfactory.blueprint import FusionSpec
 
-        bp = bp.model_copy(update={"fusion": FusionSpec()})
-    _run_jobs(
-        bp,
-        ["demo/issue.md"],
-        {
-            **preset,
-            **({"fixtures_dir": "demo/fusion"} if fusion else {}),
-            **_overrides(
-                agent=agent,
-                sandbox=sandbox,
-                scm=scm,
-                approve=approve,
-                tests=tests,
-                crabbox_provider=crabbox_provider,
-                record_dir=record,
-                allow_local_agent=allow_local_agent or None,
-                run_id=run_id,
-            ),
-        },
-        keep_sandbox=keep_sandbox,
-        show_next_steps=True,
-    )
+            bp = bp.model_copy(update={"fusion": FusionSpec()})
+        _run_jobs(
+            bp,
+            ["demo/issue.md"],
+            {
+                **preset,
+                **({"fixtures_dir": "demo/fusion"} if fusion else {}),
+                **_overrides(
+                    agent=agent,
+                    sandbox=sandbox,
+                    scm=scm,
+                    approve=approve,
+                    tests=tests,
+                    crabbox_provider=crabbox_provider,
+                    record_dir=record,
+                    allow_local_agent=allow_local_agent or None,
+                    run_id=run_id,
+                ),
+            },
+            keep_sandbox=keep_sandbox,
+            show_next_steps=True,
+            brief=brief,
+            results=results,
+        )
 
 
 @app.command()
 def metrics(
     root: Annotated[Path, typer.Option(help="checkout to scan for docs/factory/*/metrics.json")] = Path("."),
+    brief: Brief = False,
+    json_out: CompactJSON = False,
 ) -> None:
     """Summarise every committed run: first-pass rate, iterations, cycle time, findings, cost."""
     from swfactory import metrics as metrics_mod
 
     runs = metrics_mod.load_all(root)
-    typer.echo(metrics_mod.table(metrics_mod.summarize(runs)))
+    summary = metrics_mod.summarize(runs)
+    if json_out:
+        _compact_json(summary)
+    elif brief:
+        typer.echo(
+            f"{summary['runs']} runs ({summary['scripted_runs']} scripted), "
+            f"{summary['tests_pass_rate']:.0%} tests passed, {summary['blockers']} blockers, "
+            f"${summary['total_cost_usd']:.4f}"
+        )
+    else:
+        typer.echo(metrics_mod.table(summary))
 
 
 @app.command()
@@ -784,13 +946,15 @@ def state_list(
     root: Annotated[Path, typer.Option(help="directory containing saved run directories")] = Path(".factory"),
     limit: Annotated[int, typer.Option(min=1, max=1000)] = 50,
     attention: Annotated[bool, typer.Option(help="only interrupted, failed or damaged runs")] = False,
-    as_json: Annotated[bool, typer.Option("--json", help="one JSON document")] = False,
+    as_json: CompactJSON = False,
+    brief: Brief = False,
 ) -> None:
     """List the most recently changed local runs, their ownership and recorded spend."""
-    from swfactory.inspection import list_runs
+    from swfactory.inspection import list_runs_with_count
 
+    window = min(3, limit) if brief and not as_json and not attention else limit
     with _fail("saved state unavailable", OSError, ValueError):
-        runs = list_runs(root, limit=limit)
+        runs, total = list_runs_with_count(root, limit=window)
     if attention:
         runs = [
             run
@@ -798,11 +962,15 @@ def state_list(
             if run["interrupted"] or run["errors"] or run["torn_tail_bytes"] or run["last_event"] == "failed"
         ]
     if as_json:
-        typer.echo(json.dumps({"runs": runs}))
+        _compact_json({"runs": runs})
         return
     if not runs:
-        typer.echo("No matching saved runs.")
-    for run in runs:
+        if brief and attention and total > limit:
+            typer.echo(f"no matches in the latest {limit} of {total} runs")
+        else:
+            typer.echo("No matching saved runs.")
+        return
+    for run in runs[:3] if brief else runs:
         status = (
             "damaged"
             if run["errors"]
@@ -812,12 +980,22 @@ def state_list(
             if run["interrupted"]
             else run["last_event"] or "saved"
         )
+        if brief:
+            typer.echo(f"{run['run_id']}  {status}  #{run['issue_id'] or '-'}")
+            continue
         cost = run["recorded_cost_usd"]
         amount = f"${cost:.4f}" if cost is not None else "unknown"
         typer.echo(
             f"{run['run_id']}  {status:<11}  {run['repo'] or '-'} "
             f"#{run['issue_id'] or '-'}  {run['last_operation'] or '-'}  {amount}"
         )
+    if brief:
+        remaining = (len(runs) if attention else total) - min(3, len(runs))
+        if attention and total > limit:
+            prefix = f"+{remaining} more; " if remaining else ""
+            typer.echo(f"{prefix}checked the latest {limit} of {total} runs")
+        elif remaining:
+            typer.echo(f"+{remaining} more")
 
 
 @state_app.command("inspect")
@@ -1355,7 +1533,8 @@ def doctor(
     sandbox: Annotated[str | None, typer.Option(help="local | islo | srt | docker | toolset | boat")] = None,
     scm: Annotated[str, typer.Option(help="local | github")] = "github",
     allow_local_agent: Annotated[bool, typer.Option(help="DEV: allow a real agent outside a sandbox")] = False,
-    json_out: Annotated[bool, typer.Option("--json", help="machine-readable report")] = False,
+    json_out: CompactJSON = False,
+    brief: Brief = False,
 ) -> None:
     """Pre-flight the selected agent, sandbox, SCM, blueprint, and target contract."""
     from swfactory import blueprint as blueprint_mod
@@ -1382,7 +1561,17 @@ def doctor(
                 allow_local_agent=allow_local_agent or None,
             )
     checks = doctor_mod.run_doctor(cfg)
-    typer.echo(doctor_mod.to_json(checks) if json_out else doctor_mod.table(checks))
+    if json_out:
+        typer.echo(doctor_mod.to_json(checks, compact=True))
+    elif brief:
+        failures = doctor_mod.failed(checks)
+        warnings = [c for c in checks if c.status == "warn"]
+        typer.echo(f"checks: {len(checks)}, failed: {len(failures)}, warnings: {len(warnings)}")
+        for label, rows in (("failed", failures), ("warnings", warnings)):
+            if rows:
+                typer.echo(f"{label}: " + ", ".join(c.name for c in rows))
+    else:
+        typer.echo(doctor_mod.table(checks))
     raise typer.Exit(doctor_mod.exit_code(checks))
 
 
@@ -2334,6 +2523,7 @@ def herd(
         ),
     ] = False,
     reject: Annotated[bool, typer.Option("--reject", help="with --approve-all: reject every pending gate")] = False,
+    brief: Annotated[bool, typer.Option("--brief", help="show snapshot counts and exit")] = False,
 ) -> None:
     """Control room: pending gates (approve/reject), runs and their jobs, PRs, own sandboxes,
     metrics. A TUI by default; `--once [--json]` prints one snapshot and `--approve-all
@@ -2353,6 +2543,7 @@ def herd(
         metrics_root=str(metrics_root),
         refresh_s=refresh_s,
         once=once,
+        brief=brief,
         json_out=json_out,
         approve_all_gates=approve_all,
         reject=reject,

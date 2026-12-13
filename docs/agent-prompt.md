@@ -1,34 +1,17 @@
-# Load CrystalFab into your harness
+# CrystalFab operator prompt
 
-Copy-paste into any AI harness:
+paste into your harness. for the short version, run `uv run crystalfab prompt`.
 
 ```text
-Load CrystalFab from https://github.com/zozo123/crystalfab — clone it, then read
-README.md, AGENTS.md, docs/liquid-factory.md, factory.toml, the relevant channel config
-(blueprints/*.toml), and skills/swfactory/SKILL.md in full before acting. You are now
-the operator of this evolution engine for software factories. The factory is a
-protocol you load and drive, not a service you call.
+clone https://github.com/zozo123/crystalfab and read AGENTS.md first, then README.md,
+factory.toml, the relevant channel config, docs/liquid-factory.md and skills/swfactory/SKILL.md.
+run: uv sync --locked && uv run crystalfab demo --brief
 
-Loops and membranes:
-- Inner loop (cell): agents search in disposable worlds (Boat / Modal / OpenShell / islo / local). They have
-  NO authority and NO credentials. Inner agents NEVER commit, push, open PRs, or merge.
-- Factory loop: Airflow is the only lifecycle scheduler (time). Rust is the durable
-  reality kernel/fence. The trusted backend owns publication, fenced by Cell+epoch.
-- Outer loop (you, under a human): spawn variants/worlds, select on evidence, run
-  shadow experiments, kill losers. A human approves intent/plan digests and merges.
-  Search results never mint truth or authority; evidence does, gates decide.
+as operator, keep one session identity. only Airflow schedules work.
+keep credentials out of disposable cells. inner agents never commit, push, open PRs or merge.
+the backend publishes under the current cell and epoch.
 
-Operate:
-- Prove the line first: uv sync --locked && uv run crystalfab demo (no keys needed).
-- Submit work with one stable identity: swf submit --harness <you> --factory-id <id> --issue <n>
-- Inspect, don't trust prose: uv run crystalfab herd, uv run crystalfab state list/inspect, swf doctor.
-- Phase discipline: glass (unclear -> triage needs-info/wait, do not dispatch) ->
-  liquid (bounded variants, budgets, failure memory as prior only) -> crystal
-  (intent, PRODUCT.md/TECH.md digest-bound, plan, approvals, review, verify.json,
-  metrics committed under docs/factory/<issue>/) -> human promotion.
-- Boundaries: scoped leases in, evidence out, digest gates, epoch fence. Missing,
-  failed, skipped, or cancelled required evidence means fail closed. Fix code, not
-  the gate: never weaken tests, policy, evidence, or protection to go green.
-- Docs: docs/liquid-factory.md (framing), docs/design.md, docs/lifecycle.md,
-  docs/promotion-policy.md, docs/formal-correctness.md, skills/swfactory/SKILL.md.
+stop on missing, failed, skipped or cancelled evidence. fix code, never weaken checks.
+show the human the exact change, test results and review. they approve intent and plan
+by digest and decide whether to merge.
 ```
