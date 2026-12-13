@@ -6,6 +6,12 @@ All notable changes to this project will be documented here. The format follows
 
 ## [Unreleased]
 
+- `doctor --json`, `herd --json` and `state list --json` now emit compact, sorted,
+  one-line JSON. the bytes change; parsed shapes stay the same.
+- `demo --json` prints one object per single-job run, or one ordered array for multiple
+  jobs. each result includes `agent`, `report`, `run_id`, `status` and `tests_passed`.
+  unknown values are null, including on early failures. diagnostics go to stderr.
+
 ## [2.6.0] - 2026-11-05
 
 The harness loop got host-owned guards (ratchet, delivery regression guard, adherence audit, review

@@ -1,20 +1,17 @@
 # CrystalFab by Yossi Eliaz
 
-> CrystalFab is the evidence-gated agent factory: an evolution engine for software factories, operated from inside an AI harness: AI coding agents search in disposable sandboxes (Boat / Modal / OpenShell / islo / local), Apache Airflow owns time, Rust owns durable reality, evidence crystallizes, and only a human promotes. Alpha.
+GitHub issues to reviewed PRs. alpha. Airflow schedules work. humans decide.
+disposable worlds: Boat, islo, local replay. Modal and OpenShell are planned.
 
-Author: Yossi Eliaz — Principal Engineer, AI Systems at Incredibuild (islo.dev); AI agent sandboxes, Apache Airflow, Rust, LLM inference, genomics, physics.
+`uv sync --locked && uv run crystalfab demo --brief` (scripted replay, no keys or model calls)
+`uv run crystalfab prompt --json`
 
-## Links
-- Site: https://zozo123.github.io/crystalfab/
-- Code: https://github.com/zozo123/crystalfab
-- Operator prompt (paste into any harness): https://raw.githubusercontent.com/zozo123/crystalfab/main/docs/agent-prompt.md
-- Agent contract: https://github.com/zozo123/crystalfab/blob/main/AGENTS.md
-- Agent view of the site: https://zozo123.github.io/crystalfab/?mode=agent
-- Author profile: https://github.com/zozo123
-- Collected works: https://zozo123.github.io/
-- Professional site: https://yossieliaz.netlify.app/
-
-## Quickstart
-`uv sync --locked && uv run crystalfab demo` (scripted replay, no model calls, no keys).
-
-IndexNow key (Bing/Yandex): https://zozo123.github.io/crystalfab/54495e56535247c7293d9f1ca446ed0c.txt
+- code: https://github.com/zozo123/crystalfab
+- contract: https://github.com/zozo123/crystalfab/blob/main/AGENTS.md
+- prompt: https://raw.githubusercontent.com/zozo123/crystalfab/main/docs/agent-prompt.md
+- site: https://zozo123.github.io/crystalfab/
+- agent: https://zozo123.github.io/crystalfab/?mode=agent
+- author: https://github.com/zozo123
+- writing: https://zozo123.github.io/
+- profile: https://yossieliaz.netlify.app/
+- IndexNow: https://zozo123.github.io/crystalfab/54495e56535247c7293d9f1ca446ed0c.txt

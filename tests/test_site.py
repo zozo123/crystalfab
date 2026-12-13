@@ -135,15 +135,20 @@ def test_mode_toggle_is_two_labelled_buttons_with_pressed_state() -> None:
 
     toggles = re.findall(r'<button type="button" data-mode-set="(human|agent)" aria-pressed="(true|false)"', source)
     assert toggles == [("human", "true"), ("agent", "false")]
-    diagrams = [image["src"] for image in page.images if "/diagram-" in image.get("src", "")]
-    assert len(diagrams) == 8
-    assert sorted(diagrams) == sorted(
-        f"assets/diagram-{slug}-{mode}.svg"
-        for slug in ("01-nested-membranes", "02-command-center", "03-return-trip", "04-keep-your-flow")
-        for mode in ("bright", "dark")
-    )
+    assert [(image["class"], image["src"]) for image in page.images] == [
+        ("human-only", "assets/diagram-flow-bright.svg"),
+        ("agent-only", "assets/diagram-flow-dark.svg"),
+    ]
     assert 'src="assets/crystalfab-final-26s.mp4"' in source
     assert (SITE / "assets" / "crystalfab-final-26s.mp4").stat().st_size > 100_000
+
+
+def test_quickstart_is_shared_and_only_prose_wraps() -> None:
+    source, _ = parse_page("index.html")
+    assert 'h === "#quickstart"' not in source
+    assert '<section id="quickstart">' in source
+    assert re.findall(r'<pre id="([^"]+)" class="wrap">', source) == ["prompt-text"]
+    assert '<pre id="run-text">' in source and '<pre id="commands-text">' in source
 
 
 def test_sandbox_table_is_complete_and_honest() -> None:

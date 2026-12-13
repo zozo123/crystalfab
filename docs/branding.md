@@ -75,13 +75,22 @@ deliberate rename refactor.
 
 ## Visual system
 
-Diagrams are generated in FigJam and exported as images with alt text that carries the full
-meaning without the picture:
-[the board](https://www.figma.com/board/5sMIaK7ulHPq4u4HPfcLh9). Nested loops show structure,
-phase transitions show state, and membrane controls show the only crossings. Disposable worlds
-are Boat, islo, and local replay today; Modal and OpenShell are planned substrates with no
-adapter yet, and every diagram label says so by listing them as planned in its caption.
+regenerate the [bright](../site/assets/diagram-flow-bright.svg) and [dark](../site/assets/diagram-flow-dark.svg)
+flow with `uv run crystalfab diagram --regen`. the [mark](../site/assets/crystalfab-mark.svg) highlights one facet.
 
+<details>
+<summary>earlier diagrams and exports</summary>
+
+[board](https://www.figma.com/board/5sMIaK7ulHPq4u4HPfcLh9) · [stage walkthrough](../site/assets/factory-walkthrough.svg)
+
+| view | bright | dark |
+| --- | --- | --- |
+| nested membranes | [svg](../site/assets/diagram-01-nested-membranes-bright.svg) · [png](../site/assets/diagram-01-nested-membranes-bright.png) | [svg](../site/assets/diagram-01-nested-membranes-dark.svg) · [png](../site/assets/diagram-01-nested-membranes-dark.png) |
+| command center | [svg](../site/assets/diagram-02-command-center-bright.svg) · [png](../site/assets/diagram-02-command-center-bright.png) | [svg](../site/assets/diagram-02-command-center-dark.svg) · [png](../site/assets/diagram-02-command-center-dark.png) |
+| return trip | [svg](../site/assets/diagram-03-return-trip-bright.svg) · [png](../site/assets/diagram-03-return-trip-bright.png) | [svg](../site/assets/diagram-03-return-trip-dark.svg) · [png](../site/assets/diagram-03-return-trip-dark.png) |
+| keep your flow | [svg](../site/assets/diagram-04-keep-your-flow-bright.svg) · [png](../site/assets/diagram-04-keep-your-flow-bright.png) | [svg](../site/assets/diagram-04-keep-your-flow-dark.svg) · [png](../site/assets/diagram-04-keep-your-flow-dark.png) |
+
+</details>
 
 ## Adopted 2026-12-12: CrystalFab
 

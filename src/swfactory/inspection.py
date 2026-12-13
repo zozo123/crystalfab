@@ -101,6 +101,11 @@ def inspect_run(root: Path, run_id: str, *, event_limit: int = 50) -> dict[str, 
 
 def list_runs(root: Path, *, limit: int = 50) -> list[dict[str, Any]]:
     """Only visit actual run-state directories; never enter webhook DBs or unrelated scratch."""
+    return list_runs_with_count(root, limit=limit)[0]
+
+
+def list_runs_with_count(root: Path, *, limit: int) -> tuple[list[dict[str, Any]], int]:
+    """Count all discovered runs without reading journals past the requested window."""
     if not 1 <= limit <= 1000:
         raise ValueError("limit must be between 1 and 1000")
     root = Path(root).expanduser().resolve()
@@ -145,4 +150,4 @@ def list_runs(root: Path, *, limit: int = 50) -> list[dict[str, Any]]:
                 "errors": details["errors"],
             }
         )
-    return results
+    return results, len(results) + max(0, len(directories) - limit)

@@ -711,6 +711,7 @@ def test_cli_herd_once_json_prints_a_snapshot_and_exits_zero(
     result = CliRunner().invoke(cli_app, ["herd", "--repo", "o/r", "--once", "--json"])
     assert result.exit_code == 0, result.output
     data = json.loads(result.stdout)
+    assert result.stdout == json.dumps(data, sort_keys=True, separators=(",", ":")) + "\n"
     assert set(data) == {
         "collected_at",
         "runs",
@@ -722,6 +723,15 @@ def test_cli_herd_once_json_prints_a_snapshot_and_exits_zero(
     }
     assert [j["map_index"] for j in data["runs"][0]["jobs"]] == [0, 1]
     assert collector.calls == 1 and actions.calls == []  # a read, exactly once
+
+
+def test_cli_herd_brief_keeps_source_failures(monkeypatch: pytest.MonkeyPatch) -> None:
+    collector, actions = _fake_clients(monkeypatch, snapshot=make_snapshot(errors={"github": "offline"}))
+    result = CliRunner().invoke(cli_app, ["herd", "--repo", "o/r", "--brief"])
+    assert result.exit_code == 0, result.output
+    assert len(result.stdout.splitlines()) == 1
+    assert "runs 2" in result.stdout and "errors: github" in result.stdout
+    assert collector.calls == 1 and not actions.calls
 
 
 def test_cli_herd_approve_all_answers_the_gates(monkeypatch: pytest.MonkeyPatch) -> None:

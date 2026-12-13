@@ -86,7 +86,7 @@
         }
         function fromHash() {
           var h = location.hash;
-          if (h === "#video" || h === "#quickstart") { return "human"; }
+          if (h === "#video") { return "human"; }
           if (h === "#raw" || h === "#commands" || h === "#rules") { return "agent"; }
           return null;
         }
@@ -137,9 +137,9 @@
           CrystalFab
         </a>
         <nav aria-label="Primary navigation">
-          <a href="#for-agents">Prompt</a>
-          <a href="#diagrams">Diagrams</a>
-          <a href="#stack">Where it sits</a>
+          <a href="#for-agents">prompt</a>
+          <a href="#diagrams">flow</a>
+          <a href="#stack">sandboxes</a>
           <a href="https://github.com/zozo123/crystalfab">GitHub</a>
         </nav>
         <div class="mode-switch" role="group" aria-label="Site mode">
@@ -151,20 +151,95 @@
 
     <main id="main-content" class="shell">
       <section id="top" class="hero">
-        <p class="label">CrystalFab · Alpha · by <a href="https://yossieliaz.netlify.app/">Yossi Eliaz</a></p>
-        <h1>CrystalFab: the evidence-gated agent factory.</h1>
-        <p class="lede human-only">
-          Agents are a noisy channel: brilliant, fast, unreliable. CrystalFab is the error correction.
-          Your harness spins many variants in disposable worlds, and only what survives evidence
-          reaches you. You promote.
-        </p>
-        <p class="mantra human-only">Thinking multiplies. Ruling doesn&rsquo;t. Liquid inside. Crystal out. You promote.</p>
-        <div class="actions human-only">
-          <a class="primary" href="#video">Watch the 26-second film</a>
-          <a href="#for-agents">Paste the prompt</a>
-          <a href="https://github.com/zozo123/crystalfab">Read the source</a>
+        <div>
+          <p class="label">alpha · by <a href="https://yossieliaz.netlify.app/">Yossi Eliaz</a></p>
+          <h1>from issue to reviewed PR</h1>
+          <p class="lede">
+            you approve the plan for a GitHub issue. CrystalFab checks the evidence.
+            you decide whether to merge.
+          </p>
+          <div class="actions">
+            <a href="#quickstart">try the CLI</a>
+            <a class="human-only" href="#video">watch the film (26s)</a>
+            <a class="agent-only" href="#for-agents">get the prompt</a>
+          </div>
         </div>
-        <p class="membrane">Same factory, two membranes: human sees the crystal, agent sees the protocol.</p>
+        <figure class="diagram" id="diagrams">
+          <img class="human-only" src="assets/diagram-flow-bright.svg" width="800" height="500"
+            alt="you give your harness an issue and approve the plan. CrystalFab checks evidence from a sandboxed agent. you decide whether to merge." />
+          <img class="agent-only" src="assets/diagram-flow-dark.svg" width="800" height="500"
+            alt="you give your harness an issue and approve the plan. CrystalFab checks evidence from a sandboxed agent. you decide whether to merge." />
+        </figure>
+      </section>
+
+      <section id="quickstart">
+        <h2 id="factory-demo">try the local demo</h2>
+        <p>use Git, Python 3.12 and <a href="https://docs.astral.sh/uv/">uv</a>. scripted replay only. no keys or model calls.</p>
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-title">terminal</span>
+            <button type="button" class="copy" data-copy="run-text" aria-label="Copy the quickstart commands"><span data-copy-label>Copy</span></button>
+          </div>
+          <pre id="run-text"><code>git clone https://github.com/zozo123/crystalfab.git
+cd crystalfab
+uv sync --locked
+uv run crystalfab demo --brief
+uv run crystalfab state list --brief</code></pre>
+        </div>
+        <p class="caption">open the report at the printed path for stage results. use <code>--json</code> for one line.</p>
+      </section>
+
+      <section id="for-agents">
+        <h2>paste into your harness</h2>
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-title">operator prompt</span>
+            <button type="button" class="copy" data-copy="prompt-text" aria-label="Copy the operator prompt"><span data-copy-label>Copy</span></button>
+          </div>
+          <pre id="prompt-text" class="wrap"><code>clone https://github.com/zozo123/crystalfab and read AGENTS.md first, then skills/swfactory/SKILL.md.
+run: uv sync --locked &amp;&amp; uv run crystalfab demo --brief
+only Airflow schedules work. no credentials in cells. inner agents never commit, push, open PRs or merge.
+stop on missing or failed evidence. show the human the exact change and tests. they decide.</code></pre>
+        </div>
+        <p>
+          <code>uv run crystalfab prompt --brief</code> shows the token estimate.
+          <a href="https://github.com/zozo123/crystalfab/blob/main/docs/agent-prompt.md">full prompt</a>.
+        </p>
+      </section>
+
+      <section id="raw" class="agent-only">
+        <h2>raw sources</h2>
+        <ul class="plain-list raw-links">
+          <li><a href="llms.txt">llms.txt</a></li>
+          <li><a href="https://raw.githubusercontent.com/zozo123/crystalfab/main/docs/agent-prompt.md">docs/agent-prompt.md</a></li>
+          <li><a href="https://github.com/zozo123/crystalfab/blob/main/AGENTS.md">AGENTS.md</a></li>
+          <li><a href="https://raw.githubusercontent.com/zozo123/crystalfab/main/skills/swfactory/SKILL.md">skills/swfactory/SKILL.md</a></li>
+          <li><a href="https://raw.githubusercontent.com/zozo123/crystalfab/main/docs/liquid-factory.md">docs/liquid-factory.md</a></li>
+        </ul>
+      </section>
+
+      <section id="commands" class="agent-only">
+        <h2>commands</h2>
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-title">operate</span>
+            <button type="button" class="copy" data-copy="commands-text" aria-label="Copy the operator commands"><span data-copy-label>Copy</span></button>
+          </div>
+          <pre id="commands-text"><code>uv run crystalfab doctor --brief
+uv run crystalfab metrics --json
+uv run crystalfab diagram --regen
+uv run crystalfab herd --brief</code></pre>
+        </div>
+      </section>
+
+      <section id="rules" class="agent-only">
+        <h2>operator rules</h2>
+        <ol class="rules">
+          <li>use one session identity. let Airflow schedule work.</li>
+          <li>only the backend publishes. check the cell and epoch.</li>
+          <li>stop on missing, failed, skipped or cancelled evidence. never weaken checks.</li>
+          <li>humans approve intent and plan by digest and decide whether to merge.</li>
+        </ol>
       </section>
 
       <section id="video" class="human-only">
@@ -174,213 +249,40 @@
           <source src="assets/crystalfab-final-26s.mp4" type="video/mp4" />
           <a href="assets/crystalfab-final-26s.mp4">Download the 26-second film (MP4)</a>
         </video>
-        <p id="video-note" class="caption">Burned-in captions, HeyGen watermarked.</p>
-      </section>
-
-      <section id="for-agents">
-        <h2>Paste this prompt</h2>
-        <p class="human-only">
-          <strong>Keep your flow. Keep your harness. Just add CrystalFab.</strong> Paste one prompt into
-          Claude Code, Codex, Grok, Kimi, or any agent, and your harness becomes the command center.
-          No rip-and-replace.
-        </p>
-        <p class="agent-only">
-          You are the operator. Paste this into any AI harness: load the protocol, spawn variants in
-          disposable worlds, select on evidence, never publish from a cell, and bring the human one
-          digest-bound decision.
-        </p>
-        <div class="code-block">
-          <div class="code-head">
-            <span class="code-title">operator prompt</span>
-            <button type="button" class="copy" data-copy="prompt-text" aria-label="Copy the operator prompt"><span data-copy-label>Copy</span></button>
-          </div>
-          <pre id="prompt-text" class="wrap"><code>Load CrystalFab from https://github.com/zozo123/crystalfab — clone it, read
-README.md, AGENTS.md, docs/liquid-factory.md and skills/swfactory/SKILL.md in full.
-You are the operator: spawn variants in disposable worlds (Boat / islo / local today; Modal / OpenShell
-planned substrates, no adapter yet) with zero authority and no credentials, select
-on evidence, never let inner agents commit/push/PR/merge, and
-bring the human one digest-bound decision. Prove the line first:
-uv sync --locked &amp;&amp; uv run crystalfab demo</code></pre>
-        </div>
-        <p>
-          Full operator prompt:
-          <a href="https://github.com/zozo123/crystalfab/blob/main/docs/agent-prompt.md">docs/agent-prompt.md</a>.
-        </p>
-      </section>
-
-      <section id="raw" class="agent-only">
-        <h2>Raw sources</h2>
-        <ul class="plain-list raw-links">
-          <li><a href="llms.txt">llms.txt</a> <span>agent index for this site</span></li>
-          <li><a href="https://raw.githubusercontent.com/zozo123/crystalfab/main/docs/agent-prompt.md">docs/agent-prompt.md</a> <span>full operator prompt, raw</span></li>
-          <li><a href="https://github.com/zozo123/crystalfab/blob/main/AGENTS.md">AGENTS.md</a> <span>agent contract: authority, work, verify</span></li>
-          <li><a href="https://raw.githubusercontent.com/zozo123/crystalfab/main/skills/swfactory/SKILL.md">skills/swfactory/SKILL.md</a> <span>operator skill, raw</span></li>
-          <li><a href="https://raw.githubusercontent.com/zozo123/crystalfab/main/docs/liquid-factory.md">docs/liquid-factory.md</a> <span>framing: glass, liquid, crystal</span></li>
-        </ul>
-      </section>
-
-      <section id="commands" class="agent-only">
-        <h2>Commands</h2>
-        <div class="code-block">
-          <div class="code-head">
-            <span class="code-title">operate</span>
-            <button type="button" class="copy" data-copy="commands-text" aria-label="Copy the operator commands"><span data-copy-label>Copy</span></button>
-          </div>
-          <pre id="commands-text"><code># prove the line first: scripted replay, no model key, no Airflow, no Docker
-git clone https://github.com/zozo123/crystalfab.git &amp;&amp; cd crystalfab
-uv sync --locked &amp;&amp; uv run crystalfab demo
-
-# inspect evidence, do not trust prose
-uv run crystalfab herd
-uv run crystalfab state list
-uv run crystalfab doctor
-
-# submit work with one stable identity (fill in your values first)
-# uv run crystalfab submit --harness YOUR_HARNESS --factory-id YOUR_ID --issue ISSUE_NUMBER</code></pre>
-        </div>
-      </section>
-
-      <section id="rules" class="agent-only">
-        <h2>Operator rules</h2>
-        <ol class="rules">
-          <li><strong>One scheduler.</strong> Airflow is the only lifecycle scheduler. Do not create a competing agent loop.</li>
-          <li><strong>Cells never publish.</strong> Inner agents never commit, push, open PRs, or merge. The trusted backend owns publication, fenced by Cell and epoch.</li>
-          <li><strong>No credentials in a cell.</strong> Scoped leases, spec, and budget go in. Evidence, candidate, and digest come out.</li>
-          <li><strong>Search mints no authority.</strong> Evidence informs; gates decide. Spawn variants, select on evidence, kill losers.</li>
-          <li><strong>Fail closed.</strong> Missing, failed, skipped, or cancelled required evidence stops the line.</li>
-          <li><strong>Fix code, not the gate.</strong> Never weaken tests, policy, evidence, or protection to go green.</li>
-          <li><strong>Phase discipline.</strong> Glass (unclear: triage, do not dispatch), liquid (bounded variants and budgets), crystal (digest-bound evidence), then human promotion.</li>
-          <li><strong>One decision.</strong> A human approves intent and plan digests, and merges. Bring them one digest-bound decision.</li>
-        </ol>
-        <p class="mantra">Thinking multiplies. Ruling doesn&rsquo;t. Liquid inside. Crystal out. You promote.</p>
-      </section>
-
-      <section id="diagrams">
-        <h2>How it works</h2>
-        <p class="human-only">Four pictures. Loops inside loops, controls only at the membranes.</p>
-        <p class="agent-only">Four diagrams. Each <code>alt</code> text carries the full content.</p>
-        <figure class="diagram" id="diagram-nested-membranes">
-          <h3>Nested membranes</h3>
-          <img class="human-only" src="assets/diagram-01-nested-membranes-bright.svg" width="1200" height="936" loading="lazy" decoding="async"
-            alt="Nested membranes: Human (intent in, promotion out) contains Harness (command center), which contains CrystalFab (evidence gate), which contains disposable Worlds with zero authority. Intent, spec, budget and lease cross inward; evidence, candidate and digest cross outward; credentials never go in and publication never comes out. Freedom increases inward, authority increases outward." />
-          <img class="agent-only" src="assets/diagram-01-nested-membranes-dark.svg" width="1200" height="936" loading="lazy" decoding="async"
-            alt="Nested membranes: Human (intent in, promotion out) contains Harness (command center), which contains CrystalFab (evidence gate), which contains disposable Worlds with zero authority. Intent, spec, budget and lease cross inward; evidence, candidate and digest cross outward; credentials never go in and publication never comes out. Freedom increases inward, authority increases outward." />
-          <figcaption>Freedom increases inward. Authority increases outward. Cells have zero authority and none of them publish.</figcaption>
-        </figure>
-        <figure class="diagram" id="diagram-command-center">
-          <h3>Harness command center</h3>
-          <img class="human-only" src="assets/diagram-02-command-center-bright.svg" width="1200" height="924" loading="lazy" decoding="async"
-            alt="Harness command center: you hand intent to your harness (Claude, Codex, Kimi or Grok) with CrystalFab loaded and get one decision back. The harness sends lease, spec and budget down into disposable worlds (Boat, islo, local today; Modal and OpenShell planned) and evidence and candidates come back up. Cells have zero authority, no credentials, and none publish." />
-          <img class="agent-only" src="assets/diagram-02-command-center-dark.svg" width="1200" height="924" loading="lazy" decoding="async"
-            alt="Harness command center: you hand intent to your harness (Claude, Codex, Kimi or Grok) with CrystalFab loaded and get one decision back. The harness sends lease, spec and budget down into disposable worlds (Boat, islo, local today; Modal and OpenShell planned) and evidence and candidates come back up. Cells have zero authority, no credentials, and none publish." />
-          <figcaption>Lease, spec, and budget go down. Evidence and candidates come up. Modal and OpenShell are planned worlds with no adapter yet.</figcaption>
-        </figure>
-        <figure class="diagram" id="diagram-return-trip">
-          <h3>The return trip</h3>
-          <img class="human-only" src="assets/diagram-03-return-trip-bright.svg" width="1200" height="800" loading="lazy" decoding="async"
-            alt="The return trip as a phase change: glass (unclear, not checkable yet) melts into liquid (bounded variants search in disposable worlds), evidence freezes one crystal (exact bytes, verified and digest-bound), and it passes one promotion gate where only you merge." />
-          <img class="agent-only" src="assets/diagram-03-return-trip-dark.svg" width="1200" height="800" loading="lazy" decoding="async"
-            alt="The return trip as a phase change: glass (unclear, not checkable yet) melts into liquid (bounded variants search in disposable worlds), evidence freezes one crystal (exact bytes, verified and digest-bound), and it passes one promotion gate where only you merge." />
-          <figcaption>Glass is unclear. Liquid is variants searching. Crystal is evidence, frozen. Promotion is yours: you merge.</figcaption>
-        </figure>
-        <figure class="diagram" id="diagram-keep-your-flow">
-          <h3>Keep your flow</h3>
-          <img class="human-only" src="assets/diagram-04-keep-your-flow-bright.svg" width="1200" height="800" loading="lazy" decoding="async"
-            alt="Keep your flow: issues, harness, CI and merge are kept as they are. CrystalFab is added between your harness and your checks by pasting one prompt. No rip-and-replace." />
-          <img class="agent-only" src="assets/diagram-04-keep-your-flow-dark.svg" width="1200" height="800" loading="lazy" decoding="async"
-            alt="Keep your flow: issues, harness, CI and merge are kept as they are. CrystalFab is added between your harness and your checks by pasting one prompt. No rip-and-replace." />
-          <figcaption>Keep your flow. Keep your harness. Just add CrystalFab. No rip-and-replace.</figcaption>
-        </figure>
-      </section>
-
-      <section id="quickstart" class="human-only">
-        <h2>Run it</h2>
-        <p>
-          Twenty seconds, no keys. You need Git, Python 3.12, and
-          <a href="https://docs.astral.sh/uv/">uv</a>.
-        </p>
-        <div class="code-block">
-          <div class="code-head">
-            <span class="code-title">terminal</span>
-            <button type="button" class="copy" data-copy="run-text" aria-label="Copy the quickstart commands"><span data-copy-label>Copy</span></button>
-          </div>
-          <pre id="run-text"><code>git clone https://github.com/zozo123/crystalfab.git
-cd crystalfab
-uv sync --locked &amp;&amp; uv run crystalfab demo</code></pre>
-        </div>
-        <p>
-          A scripted replay: no model calls, no Airflow, no Docker, and no GitHub PR is opened. The
-          stage report lands in <code>.factory/&lt;run_id&gt;/report.json</code>.
-        </p>
-      </section>
-
-      <section id="factory-demo">
-        <h2>One issue, end to end</h2>
-        <p>
-          What the demo replays: one issue from the operator console to a pull request a person
-          merges. Two stages stop and wait for a human, and every stage leaves evidence behind.
-        </p>
-        <figure class="walkthrough">
-          <div class="pan">
-            <img
-              src="assets/factory-walkthrough.svg"
-              width="1200"
-              height="930"
-              loading="lazy"
-              decoding="async"
-              alt="A work order passes from the operator console to the backend, into Airflow, and into a work cell that runs setup, intent, a human intent gate, specification, plan, a human plan gate, build and test, review, delivery and cleanup, before a person merges the resulting pull request."
-            />
-          </div>
-          <figcaption>
-            Illustrated example, not a live execution. Run <code>uv run crystalfab demo</code> to
-            watch the same stages replay locally and print a real stage report.
-          </figcaption>
-        </figure>
+        <p id="video-note" class="caption">includes captions and a HeyGen watermark.</p>
       </section>
 
       <section id="stack">
-        <h2>Where it sits</h2>
-        <pre class="stack"><code>HUMAN            intent in, promotion out — sovereign
-  HARNESS        Claude / Codex / Kimi / Grok — outer driver
-    CRYSTALFAB   Airflow owns time · Rust owns reality · evidence gate
-      WORLDS     Boat / Modal / OpenShell / islo / local — disposable, zero authority
-        CODEBASE the crystal: one reviewed change, evidence attached</code></pre>
+        <h2 id="sandboxes">disposable worlds</h2>
         <p>
-          Agents think. Sandboxes contain. Orchestrators schedule. CI checks. CrystalFab converts
-          search into trusted change.
+          Boat runs scripted agents. islo is experimental. local replay has no isolation.
+          Modal and OpenShell are planned. policy support is backend-specific.
+          see the <a href="https://github.com/zozo123/crystalfab/blob/main/config/capability-inventory.json">inventory</a>.
         </p>
-        <h3 id="sandboxes">Disposable worlds today</h3>
-        <p>
-          A sandbox is disposable compute, not a scheduler. Policy support is backend-specific. Each
-          status is the <code>support</code> value of that profile in
-          <a href="https://github.com/zozo123/crystalfab/blob/main/config/capability-inventory.json">the capability inventory</a>;
-          a profile with no claim is an integration seam. Modal and OpenShell are planned worlds
-          with no adapter yet.
-        </p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Profile</th><th>Support</th><th>Boundary</th></tr>
-            </thead>
-            <tbody>
-              <tr data-sandbox="local" data-capability="sandbox.local-scripted"><td><code>local</code></td><td>test only</td><td>process execution; no kernel isolation claim</td></tr>
-              <tr data-sandbox="srt" data-capability="sandbox.srt"><td><code>srt</code></td><td>experimental</td><td>Sandbox Runtime policy boundary</td></tr>
-              <tr data-sandbox="docker" data-capability="sandbox.docker"><td><code>docker</code></td><td>experimental</td><td>container boundary</td></tr>
-              <tr data-sandbox="islo" data-capability="sandbox.islo"><td><code>islo</code></td><td>experimental</td><td>provider-backed disposable cell</td></tr>
-              <tr data-sandbox="toolset"><td><code>toolset</code></td><td>adapter</td><td><code>common-ai</code> <code>SandboxBackend</code></td></tr>
-              <tr data-sandbox="daytona"><td><code>daytona</code></td><td>custom backend required</td><td>provider integration seam</td></tr>
-              <tr data-sandbox="e2b"><td><code>e2b</code></td><td>custom backend required</td><td>provider integration seam</td></tr>
-              <tr data-sandbox="tensorlake"><td><code>tensorlake</code></td><td>custom backend required</td><td>provider integration seam</td></tr>
-              <tr data-sandbox="boat"><td><code>boat</code></td><td>adapter</td><td>boat.dev hosted VM (WorldGen pilot, scripted agent)</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="note">
-          <strong>Toolset boundary.</strong>
-          Configure <code>toolset_backend = "package.module:Class"</code> and run with
-          <code>--sandbox toolset</code>. If a required isolation policy is unsupported, the run
-          stops with <code>StageError</code>. The factory does not fake provider capabilities.
-        </p>
+        <details>
+          <summary>sandbox profiles</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Profile</th><th>Support</th><th>Boundary</th></tr>
+              </thead>
+              <tbody>
+                <tr data-sandbox="local" data-capability="sandbox.local-scripted"><td><code>local</code></td><td>test only</td><td>process execution; no kernel isolation claim</td></tr>
+                <tr data-sandbox="srt" data-capability="sandbox.srt"><td><code>srt</code></td><td>experimental</td><td>Sandbox Runtime policy boundary</td></tr>
+                <tr data-sandbox="docker" data-capability="sandbox.docker"><td><code>docker</code></td><td>experimental</td><td>container boundary</td></tr>
+                <tr data-sandbox="islo" data-capability="sandbox.islo"><td><code>islo</code></td><td>experimental</td><td>provider-backed disposable cell</td></tr>
+                <tr data-sandbox="toolset"><td><code>toolset</code></td><td>adapter</td><td><code>common-ai</code> <code>SandboxBackend</code></td></tr>
+                <tr data-sandbox="daytona"><td><code>daytona</code></td><td>custom backend required</td><td>provider integration seam</td></tr>
+                <tr data-sandbox="e2b"><td><code>e2b</code></td><td>custom backend required</td><td>provider integration seam</td></tr>
+                <tr data-sandbox="tensorlake"><td><code>tensorlake</code></td><td>custom backend required</td><td>provider integration seam</td></tr>
+                <tr data-sandbox="boat"><td><code>boat</code></td><td>adapter</td><td>boat.dev hosted VM (WorldGen pilot, scripted agent)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            <code>--sandbox toolset</code> needs a backend that enforces the required isolation policy.
+          </p>
+        </details>
         <ul class="plain-list links">
           <li><a href="https://github.com/zozo123/crystalfab#readme">README</a></li>
           <li><a href="https://github.com/zozo123/crystalfab/blob/main/docs/guide.md">Guide</a></li>

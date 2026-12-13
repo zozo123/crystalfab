@@ -681,9 +681,12 @@ def table(checks: Sequence[Check]) -> str:
     return "\n".join([*lines, summary])
 
 
-def to_json(checks: Sequence[Check]) -> str:
+def to_json(checks: Sequence[Check], *, compact: bool = False) -> str:
     """Machine-readable report (``--json``): a list of check objects plus ``status``."""
-    return json.dumps([{**asdict(c), "status": c.status} for c in checks], indent=2)
+    rows = [{**asdict(c), "status": c.status} for c in checks]
+    if compact:
+        return json.dumps(rows, sort_keys=True, separators=(",", ":"))
+    return json.dumps(rows, indent=2)
 
 
 # ---------------------------------------------------------------- preflight
