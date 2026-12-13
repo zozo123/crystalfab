@@ -3,6 +3,7 @@
 GitHub issues to reviewed PRs. alpha. Airflow schedules work. humans decide.
 disposable worlds: Boat, islo, local replay. Modal and OpenShell are planned.
 
+zero install: paste docs/agent-prompt.md into your harness. it clones pinned 4421a781c7ab99ab780076a3cf35db25136bd355, read-only first, no credentials, returns receipt.
 `uv sync --locked && uv run crystalfab demo --brief` (scripted replay, no keys or model calls)
 `uv run crystalfab prompt --json`
 

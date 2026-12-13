@@ -27,10 +27,10 @@ def compact(*args: str, code: int = 0):
     return data
 
 
-def brief(*args: str, code: int = 0) -> str:
+def brief(*args: str, code: int = 0, max_lines: int = 4) -> str:
     result = runner.invoke(cli.app, [*args, "--brief"])
     assert result.exit_code == code, result.output
-    assert 1 <= len(result.stdout.splitlines()) <= 4
+    assert 1 <= len(result.stdout.splitlines()) <= max_lines
     return result.stdout
 
 
@@ -157,7 +157,9 @@ def test_metrics_empty(tmp_path: Path) -> None:
 
 
 def test_prompt_is_pasteable_and_matches_public_copy() -> None:
-    prompt = brief("prompt").strip()
+    prompt = brief("prompt", max_lines=8).strip()
+    assert len(prompt.splitlines()) == 8
+    assert "i install nothing" in prompt and "4421a781c7ab99ab780076a3cf35db25136bd355" in prompt
     data = compact("prompt")
     assert data["prompt"] == prompt
     assert data["words"] == len(prompt.split()) <= 120

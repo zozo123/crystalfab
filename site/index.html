@@ -190,16 +190,21 @@ uv run crystalfab state list --brief</code></pre>
       </section>
 
       <section id="for-agents">
-        <h2>paste into your harness</h2>
+        <h2>zero install: paste into your harness</h2>
+        <p>you install nothing. your harness clones a pinned commit, shows each command, runs the demo and returns a receipt.</p>
         <div class="code-block">
           <div class="code-head">
             <span class="code-title">operator prompt</span>
             <button type="button" class="copy" data-copy="prompt-text" aria-label="Copy the operator prompt"><span data-copy-label>Copy</span></button>
           </div>
-          <pre id="prompt-text" class="wrap"><code>clone https://github.com/zozo123/crystalfab and read AGENTS.md first, then skills/swfactory/SKILL.md.
-run: uv sync --locked &amp;&amp; uv run crystalfab demo --brief
-only Airflow schedules work. no credentials in cells. inner agents never commit, push, open PRs or merge.
-stop on missing or failed evidence. show the human the exact change and tests. they decide.</code></pre>
+          <pre id="prompt-text" class="wrap"><code>bring crystalfab. i install nothing.
+clone https://github.com/zozo123/crystalfab.git and checkout 4421a781c7ab99ab780076a3cf35db25136bd355 (pinned).
+read AGENTS.md, then skills/swfactory/SKILL.md. read-only first.
+show each command before running it. use no credentials.
+run only inside clone: uv sync --locked &amp;&amp; uv run crystalfab demo --brief
+never commit, push, open prs or merge.
+stop on missing or failed evidence.
+return receipt: commit, demo output, report path, elapsed time.</code></pre>
         </div>
         <p>
           <code>uv run crystalfab prompt --brief</code> shows the token estimate.
