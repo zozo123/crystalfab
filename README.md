@@ -3,7 +3,12 @@
 turn a GitHub issue into a reviewed pull request. agents work in sandboxes.
 you approve the plan, inspect the tests and decide whether to merge. **alpha.**
 
-## try it
+## zero install: your harness brings it
+
+you install nothing. paste the prompt below into your harness.
+it clones a pinned commit, shows each command, runs the demo and returns a receipt.
+
+## try it yourself
 
 ```sh
 git clone https://github.com/zozo123/crystalfab.git
@@ -34,11 +39,17 @@ use `--json` for one line. `doctor` above checks local replay.
 
 ## paste into your harness
 
+prompt is the installer. repo is the package. cli is the interface. receipt is the proof.
+
 ```text
-clone https://github.com/zozo123/crystalfab and read AGENTS.md first, then skills/swfactory/SKILL.md.
-run: uv sync --locked && uv run crystalfab demo --brief
-only Airflow schedules work. no credentials in cells. inner agents never commit, push, open PRs or merge.
-stop on missing or failed evidence. show the human the exact change and tests. they decide.
+bring crystalfab. i install nothing.
+clone https://github.com/zozo123/crystalfab.git and checkout 4421a781c7ab99ab780076a3cf35db25136bd355 (pinned).
+read AGENTS.md, then skills/swfactory/SKILL.md. read-only first.
+show each command before running it. use no credentials.
+run only inside clone: uv sync --locked && uv run crystalfab demo --brief
+never commit, push, open prs or merge.
+stop on missing or failed evidence.
+return receipt: commit, demo output, report path, elapsed time.
 ```
 
 [operator prompt](docs/agent-prompt.md) · [contract](AGENTS.md) · [llms.txt](site/llms.txt)

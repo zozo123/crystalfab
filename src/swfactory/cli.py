@@ -675,10 +675,14 @@ def provenance_verify(
 app.add_typer(provenance_app, name="provenance")
 
 
-_PROMPT = """clone https://github.com/zozo123/crystalfab and read AGENTS.md first, then skills/swfactory/SKILL.md.
-run: uv sync --locked && uv run crystalfab demo --brief
-only Airflow schedules work. no credentials in cells. inner agents never commit, push, open PRs or merge.
-stop on missing or failed evidence. show the human the exact change and tests. they decide."""
+_PROMPT = """bring crystalfab. i install nothing.
+clone https://github.com/zozo123/crystalfab.git and checkout 4421a781c7ab99ab780076a3cf35db25136bd355 (pinned).
+read AGENTS.md, then skills/swfactory/SKILL.md. read-only first.
+show each command before running it. use no credentials.
+run only inside clone: uv sync --locked && uv run crystalfab demo --brief
+never commit, push, open prs or merge.
+stop on missing or failed evidence.
+return receipt: commit, demo output, report path, elapsed time."""
 
 
 def _estimated_tokens(text: str) -> int:
