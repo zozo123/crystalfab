@@ -1,0 +1,19 @@
+crystalfab: alpha, scripted approvals, no model calls in the demo
+
+github issues to reviewed pull requests. airflow schedules work.
+rule: a human approves the plan, checks the evidence, and decides whether to merge.
+
+zero install: paste the prompt from https://raw.githubusercontent.com/zozo123/crystalfab/main/docs/agent-prompt.md into your harness.
+pinned commit: 4421a781c7ab99ab780076a3cf35db25136bd355
+read-only first, no credentials, receipt returned.
+
+disposable worlds: Boat, islo, local replay. Modal and OpenShell are planned.
+
+human: https://zozo123.github.io/crystalfab/
+agent: https://zozo123.github.io/crystalfab/?mode=agent
+text: https://zozo123.github.io/crystalfab/agent.txt
+index: https://zozo123.github.io/crystalfab/llms.txt
+code: https://github.com/zozo123/crystalfab
+contract: https://github.com/zozo123/crystalfab/blob/main/AGENTS.md
+author: https://github.com/zozo123
+profile: https://yossieliaz.netlify.app/
