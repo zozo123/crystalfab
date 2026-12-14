@@ -12,6 +12,7 @@ zero install: paste docs/agent-prompt.md into your harness. it clones pinned 442
 - prompt: https://raw.githubusercontent.com/zozo123/crystalfab/main/docs/agent-prompt.md
 - site: https://zozo123.github.io/crystalfab/
 - agent: https://zozo123.github.io/crystalfab/?mode=agent
+- agent text: https://zozo123.github.io/crystalfab/agent.txt
 - author: https://github.com/zozo123
 - writing: https://zozo123.github.io/
 - profile: https://yossieliaz.netlify.app/
