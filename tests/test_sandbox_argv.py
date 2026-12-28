@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import pytest
 
 from swfactory import sandbox as sandbox_mod
 from swfactory.cells import CellIdentity
-from swfactory.config import Config
+from swfactory.config import ORCHESTRATOR_ISLO_IDENTITIES, Config
 from swfactory.models import RunResult, StageError
 from swfactory.sandbox import (
     DOCKER_CACHE_VOLUME,
@@ -655,6 +656,43 @@ def test_make_sandbox_islo_wires_config() -> None:
     assert argv[argv.index("--delete-after") + 1] == "200000"
     assert argv[argv.index("--pause-after-idle") + 1] == "60"
     _assert_no_credentials(argv)
+
+
+# ---------------------------------------------------------------- islo tier separation
+
+
+def test_an_agent_cell_refuses_the_orchestrator_tiers_islo_identity() -> None:
+    """The orchestrator profile reaches the islo API and its environment carries ISLO_API_KEY.
+
+    Either one inherited by an agent cell would hand it the authority the two-tier split exists to
+    deny it (create and delete sandboxes), so make_sandbox refuses the name rather than trusting an
+    operator to notice which of two similar-looking profiles they copied.
+    """
+    for kwargs in (
+        {"gateway_profile": "swfactory-orchestrator"},
+        {"islo_environment": "swfactory-orchestrator"},
+    ):
+        cfg = Config(issue="42", sandbox="islo", **kwargs)
+        with pytest.raises(StageError, match="orchestrator tier's islo identity"):
+            make_sandbox(cfg, "42", repo="acme/widgets")
+
+
+def test_the_agent_tier_names_are_still_allowed() -> None:
+    cfg = Config(issue="42", sandbox="islo", gateway_profile="swfactory", islo_environment="swfactory")
+    sb = make_sandbox(cfg, "42", repo="acme/widgets")
+    assert isinstance(sb, IsloSandbox)
+    argv = sb.argv("true", create=True)
+    assert argv[argv.index("--gateway-profile") + 1] == "swfactory"
+    assert argv[argv.index("--environment") + 1] == "swfactory"
+    _assert_no_credentials(argv)
+
+
+def test_the_reserved_name_is_the_one_the_deploy_script_creates() -> None:
+    """A reserved set that drifts from the deployment protects nothing: read the script as text."""
+    script = Path(__file__).resolve().parents[1] / "deploy" / "islo" / "deploy.sh"
+    text = script.read_text(encoding="utf-8")
+    defaults = set(re.findall(r"SWF_ORCH_(?:GATEWAY_PROFILE|ENVIRONMENT):-([a-z0-9-]+)", text))
+    assert defaults == set(ORCHESTRATOR_ISLO_IDENTITIES), defaults
 
 
 # ---------------------------------------------------------------- DockerSandbox (fake docker)
