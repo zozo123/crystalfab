@@ -33,6 +33,12 @@ SRT_DEFAULT_DOMAINS = ("api.anthropic.com", "pypi.org", "files.pythonhosted.org"
 # The image deploy/docker/sandbox.Dockerfile builds, and the one compose, `swf stack` and CI use: no
 # swfactory image is published to a registry, so a registry default could only fail with `denied`.
 DOCKER_DEFAULT_IMAGE = "swfactory-sandbox:local"
+# The orchestrator tier's own islo identities. deploy/islo/deploy.sh defaults SWF_ORCH_GATEWAY_PROFILE
+# and SWF_ORCH_ENVIRONMENT to this name, and deploy/islo/orchestrator/islo.yaml sets both to it. Its
+# gateway profile allows the islo API and its environment carries ISLO_API_KEY, so an agent cell that
+# inherited either would be able to create and delete sandboxes -- the authority the two-tier split
+# exists to deny it (docs/islo.md). Pinned to the deploy script by tests/test_sandbox_argv.py.
+ORCHESTRATOR_ISLO_IDENTITIES = frozenset({"swfactory-orchestrator"})
 IDENTITY_SETTINGS = frozenset({"issue", "repo", "target_dir", "base_branch", "run_id", "blueprint"})
 # Compatibility name used throughout the runtime. This is the checkout root in development and
 # the bundled asset root in an installed wheel.

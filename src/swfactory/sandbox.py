@@ -50,7 +50,7 @@ from urllib.parse import urlsplit
 
 from swfactory.cells import CellIdentity
 from swfactory.cleanup_receipt import CleanupReceipt, CleanupStatus
-from swfactory.config import Config
+from swfactory.config import ORCHESTRATOR_ISLO_IDENTITIES, Config
 from swfactory.idempotency import MutationOutcome, OperationRef
 from swfactory.models import TIMEOUT_EXIT_CODE, RunResult, StageError
 from swfactory.paths import confined_path, confined_posix_path, normalize_relative_path
@@ -2113,6 +2113,15 @@ def make_sandbox(
             target_dir=cfg.target_dir,
             ttl_s=cfg.sandbox_ttl_s,
             state=state,
+        )
+    reserved = sorted({cfg.gateway_profile, cfg.islo_environment} & ORCHESTRATOR_ISLO_IDENTITIES)
+    if reserved:
+        raise StageError(
+            "policy",
+            "an agent cell may not be created with the orchestrator tier's islo identity "
+            f"({', '.join(reserved)}): its gateway profile reaches the islo API and its environment "
+            "carries ISLO_API_KEY. Set SWF_GATEWAY_PROFILE and SWF_ISLO_ENVIRONMENT to the "
+            "agent-tier names in docs/islo.md (the default is 'swfactory').",
         )
     return IsloSandbox(
         cfg.sandbox_name(issue_id, repo),
