@@ -98,6 +98,7 @@ STARTED_FILE = ".factory/started"
 STAGES_LOG = ".factory/stages.jsonl"  # sandbox COPY of the stage log (audit trail, never trusted)
 RUN_STAGES_LOG = "stages.jsonl"  # authoritative log: <run_dir>/state/stages.jsonl (orchestrator)
 HOOKS_LOG = ".factory/hooks.jsonl"  # swf_guard.py decisions, appended by the hook in the sandbox
+AUDIT_HOOK_LOG = "hooks.jsonl"  # host-owned copy of it under state/audit/, written at teardown
 # `git add -A` that skips special files: the Anthropic Sandbox Runtime on Linux binds /dev/null
 # style stubs over shell/git rc names in the cwd, which git refuses to stage.
 GIT_ADD_ALL = (
@@ -2514,6 +2515,7 @@ def teardown(ctx: Ctx) -> None:
     try:
         fork_wave.teardown(ctx)
     finally:
+        _preserve_sandbox_audit_log(ctx)
         ctx.sb.close()
 
 
@@ -2603,6 +2605,30 @@ def _copy_audit_logs(ctx: Ctx) -> None:
         ctx.write_artifact(f"{ctx.art}/agent/stages.jsonl", run_log.read_text(encoding="utf-8"))
     if ctx.sb.exists(HOOKS_LOG):
         ctx.write_artifact(f"{ctx.art}/agent/hooks.jsonl", ctx.sb.read(HOOKS_LOG))
+
+
+def _preserve_sandbox_audit_log(ctx: Ctx) -> None:
+    """Carry the cell's hook log into host state before the sandbox is closed, best effort.
+
+    ``deliver`` copies it into the committed chain. Every other ending -- a stage error, a
+    cancelled DAG task, a cell that was killed or never answered again -- would lose the only
+    record of what the agent tried to write and run, because ``.factory/hooks.jsonl`` lives inside
+    the cell and dies with it. Record-only, exactly like the copy ``deliver`` makes: it authorizes
+    no gate, no skip and no spend, and a cell that is gone or unreadable is not an error, because
+    teardown must never fail a run over an audit copy.
+    """
+    try:
+        if not ctx.sb.exists(HOOKS_LOG):
+            return
+        content = ctx.sb.read(HOOKS_LOG)
+    except Exception:  # a closed, killed or unreachable cell has no log left to copy
+        return
+    if not content.strip():
+        return
+    try:
+        ctx.state.write_audit(AUDIT_HOOK_LOG, content)
+    except OSError:  # a full or read-only state volume is not a teardown failure
+        return
 
 
 def _validate_approvals(ctx: Ctx, approvals: list[Approval]) -> tuple[bool, str | None]:

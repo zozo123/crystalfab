@@ -32,6 +32,9 @@ except ImportError:  # pragma: no cover - swfactory targets Linux/macOS, kept im
 
 OPERATIONS_LOG = "operations.jsonl"
 RUN_LOCK = "run.lock"
+# Host-owned copies of logs a work cell produced. Never mirrored back and never committed: see
+# ``RunState.write_audit``.
+AUDIT_DIR = "audit"
 
 
 class RunBusyError(RuntimeError):
@@ -261,6 +264,23 @@ class RunState:
             return
         for path in sorted(p for p in self.artifacts.rglob("*") if p.is_file()):
             sandbox.write(path.relative_to(self.artifacts).as_posix(), path.read_text("utf-8"))
+
+    def write_audit(self, name: str, content: str) -> None:
+        """Keep a host-owned copy of a log the work cell produced (``audit/<name>``).
+
+        The cell is untrusted and disposable, so a record only it holds dies with it. This sink is
+        for records a run has to keep past teardown even when it never reached ``deliver`` -- the
+        hook log of what the agent tried to write and run. It is never mirrored back into a sandbox
+        and never committed, so it cannot become delivery evidence or authorize a gate.
+        """
+
+        self._atomic_write(self._path(f"{AUDIT_DIR}/{name}"), content)
+
+    def read_audit(self, name: str) -> str:
+        return self._path(f"{AUDIT_DIR}/{name}").read_text(encoding="utf-8")
+
+    def has_audit(self, name: str) -> bool:
+        return self._path(f"{AUDIT_DIR}/{name}").is_file()
 
     def append_json(self, name: str, value: Any) -> str:
         """Validate, preserve a torn tail, then append under the same exclusive file lock.
